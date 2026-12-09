@@ -64,10 +64,11 @@ Claude Code에서 `/vit`를 치면 **내 스킬만** 모아서 보여요. (`/vit
 |---|---|
 | 🟢 **A.** AI가 띄우는 **저장 카드**에서 **저장** 한 번 (자동 안내 · 추천) — 카드가 안 뜨면 `claude-ai/`의 zip을 *사용자 지정 → 스킬*에 업로드 | Claude + Claude Code |
 | 🔵 **B.** Claude Code에서 `/plugin marketplace add hanvit310v-star/my-ai-toolkit` → `/plugin install my-ai-toolkit@my-ai-toolkit` | Claude Code만 |
+| 🟣 **D.** 새 컴퓨터 터미널에서 `bash install.sh` 한 줄 (폴더 내려받기 + `vit-` 스킬 등록 + 스킬이 아닌 에셋 설치까지) — 먼저 `bash install.sh --dry-run`으로 미리보기 가능 | Claude Code만 (그 컴퓨터) |
 
 ---
 
-## 📋 들어 있는 스킬 <!-- COUNT:START -->13개 (마지막 빌드 2026-12-09)<!-- COUNT:END -->
+## 📋 들어 있는 스킬 <!-- COUNT:START -->13개 (마지막 빌드 2026-12-10)<!-- COUNT:END -->
 
 <!-- CATALOG:START -->
 | 분류 | 스킬 이름 (부르는 법) | 이럴 때 써요 | 이렇게 말해 보세요 | 원래 이름 | 버전 |
