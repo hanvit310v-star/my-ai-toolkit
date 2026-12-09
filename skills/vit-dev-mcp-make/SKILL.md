@@ -1,8 +1,8 @@
 ---
 name: vit-dev-mcp-make
-description: "💻 MCP 서버 만들기 가이드 (mcp-builder)"
+description: "💻 AI를 외부 서비스에 연결할 때 (mcp-builder)"
 metadata:
-  ko-name: "MCP 서버 만드는 방법 안내"
+  ko-name: "Claude를 슬랙·노션 같은 외부 서비스와 연결하는 도구(MCP)를 만들 때"
   category: "dev"
   example: "슬랙과 연결되는 MCP 서버 만들어줘"
   needs: "평가 스크립트를 돌릴 때만 python3와 anthropic·mcp 패키지"
