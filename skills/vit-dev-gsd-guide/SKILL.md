@@ -1,8 +1,8 @@
 ---
 name: vit-dev-gsd-guide
-description: "💻 GSD 개발 흐름 설치·안내 (get-shit-done)"
+description: "💻 긴 개발을 쪼개 시킬 때 (get-shit-done)"
 metadata:
-  ko-name: "GSD 개발 흐름 설치·사용 안내"
+  ko-name: "큰 개발을 시키는데 Claude가 중간에 까먹지 않게 단계별로 쪼개고 싶을 때 (설치 안내)"
   category: "dev"
   example: "GSD로 새 프로젝트 시작하고 싶어"
   needs: "Node.js 22 이상 (npx)"
