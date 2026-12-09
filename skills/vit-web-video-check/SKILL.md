@@ -1,8 +1,8 @@
 ---
 name: vit-web-video-check
-description: "🌐 영상 장면·자막 보고 분석 (watch)"
+description: "🌐 영상 내용을 분석할 때 (watch)"
 metadata:
-  ko-name: "영상 장면·자막 보고 분석"
+  ko-name: "영상 링크의 장면·자막을 보고 내용을 분석하고 싶을 때"
   category: "web"
   example: "이 유튜브 영상 처음 10초 훅이 뭐야?"
   needs: "Python 3.10 이상, ffmpeg, yt-dlp (처음 실행 때 설치 안내가 나옴)"
