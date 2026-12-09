@@ -1,8 +1,8 @@
 ---
 name: vit-web-sns-find
-description: "🌐 SNS·유튜브 글 검색·읽기 (Agent-Reach)"
+description: "🌐 유튜브·SNS 글 읽을 때 (Agent-Reach)"
 metadata:
-  ko-name: "유튜브·SNS 글 검색·읽기 (설치 안내)"
+  ko-name: "유튜브·SNS 글이나 자막을 읽고 요약하고 싶을 때 (설치 안내)"
   category: "web"
   example: "이 유튜브 영상 자막 읽어서 요약해줘"
   needs: "Python 3.10 이상, uv (없으면 설치 확인 후 설치)"
