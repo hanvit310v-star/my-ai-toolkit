@@ -7,7 +7,7 @@
 |---|---|
 | 문서 버전 | 1.0 |
 | 마지막 수정일 | 2026-12-09 |
-| 등록된 항목 수 | 1개 |
+| 등록된 항목 수 | 2개 |
 
 ---
 
@@ -92,6 +92,7 @@ AI는 먼저 **자기가 지금 어떤 환경에 있는지** 판단하고, 항�
 | ID | 이름 | 종류 | 한 줄 설명 | 설치된 버전 | 마지막 확인일 |
 |---|---|---|---|---|---|
 | `agent-browser` | agent-browser | cli + skill + plugin | AI가 웹 브라우저를 직접 열고 클릭·입력·캡처하게 해주는 도구 | 0.45.0 | 2026-12-09 |
+| `find-skills` | find-skills | skill | "이런 거 하는 스킬 있어?"라고 물으면 AI가 쓸 만한 스킬을 찾아 추천·설치해주는 스킬 | b8bd983 | 2026-12-09 |
 
 ---
 
@@ -199,6 +200,65 @@ agent-browser close
 
 ---
 
+### 🔎 find-skills
+
+> **한 줄 설명:** "이런 일 해주는 스킬 있어?"라고 물으면, AI가 공개된 스킬 저장소(skills.sh)에서 쓸 만한 스킬을 찾아 믿을 만한지 확인한 뒤 추천하고 설치까지 도와주는 스킬입니다.
+
+#### 📋 기본 정보
+
+| 항목 | 값 |
+|---|---|
+| ID | `find-skills` |
+| 종류(type) | `skill` |
+| 만든 곳 | Vercel (Vercel Labs) |
+| 원본(source) | https://github.com/vercel-labs/skills/blob/main/skills/find-skills/SKILL.md |
+| 저장소 | `vercel-labs/skills` (폴더: `skills/find-skills`) |
+| 스킬 찾아보기 | https://skills.sh |
+| 필요 조건 | 스킬 검색·설치 명령(`npx skills`)을 쓰려면 Node.js 필요 |
+| 설치된 버전 | **b8bd983** (저장소 커밋 번호 앞 7자리) |
+| 마지막 확인일 | 2026-12-09 |
+| 업데이트 정책 | `auto-check` |
+
+#### 💡 쉽게 말하면
+- **스킬을 찾아주는 스킬**입니다. 이 목록(MY-AI-TOOLKIT)에 넣을 새 도구를 찾을 때 특히 유용합니다.
+- 추천하기 전에 설치 수(1천 회 이상 권장), 만든 곳(공식 조직인지), 깃허브 별 개수(100개 미만이면 주의)를 확인하도록 되어 있습니다.
+- 내부적으로 `npx skills` 명령(스킬 설치 도구)을 사용합니다.
+  - `npx skills find 검색어` : 스킬 검색
+  - `npx skills add 주인/저장소@스킬이름` : 스킬 설치
+  - `npx skills update` : 설치한 스킬 전부 업데이트
+
+#### ⬇️ 설치 방법
+
+**[Claude Code — 내 컴퓨터]**
+```bash
+# 컴퓨터 전체(모든 프로젝트)에서 쓰도록 설치. -y는 중간 확인 질문 생략
+npx skills add vercel-labs/skills@find-skills -g -y
+```
+
+**[claude.ai 채팅 — 웹/앱]**
+1. AI가 원본 SKILL.md를 내려받아 **스킬 저장 카드**로 보여줍니다.
+2. 사용자가 카드에서 **저장**을 누르면 계정에 등록됩니다.
+   (또는 `skills/find-skills/` 폴더를 zip으로 받아 **설정 → 스킬**에서 업로드)
+
+#### 🔍 최신 버전 확인 방법
+```bash
+git ls-remote https://github.com/vercel-labs/skills HEAD   # 앞 7자리를 [설치된 버전]과 비교
+```
+- 커밋 번호가 달라도 저장소의 **다른 파일**만 바뀌었을 수 있습니다. 아래로 `skills/find-skills/SKILL.md` 자체가 바뀌었는지 확인합니다.
+  - https://github.com/vercel-labs/skills/commits/main/skills/find-skills/SKILL.md
+
+#### 🔄 업데이트 방법
+- Claude Code: `npx skills update`
+- claude.ai: SKILL.md가 바뀌었으면 AI가 새 내용으로 저장 카드를 다시 보여줌 → 저장
+
+#### ✅ 설치 확인 방법
+- Claude에게 "디자인 시스템 관련 스킬 있어?"처럼 물었을 때, 스킬 이름·설치 수·설치 명령을 정리해 추천하면 성공입니다.
+
+#### 📝 메모
+- 다른 사람이 만든 스킬은 AI에게 새 지시를 주는 파일입니다. 설치 전에 만든 곳과 내용을 꼭 확인하세요.
+
+---
+
 ## 5. 새 항목 추가용 템플릿
 
 > 새 도구를 등록할 때 아래 블록을 복사해서 4장 끝에 붙이고 채웁니다.
@@ -258,3 +318,4 @@ agent-browser close
 | 날짜 | 내용 |
 |---|---|
 | 2026-12-09 | 파일 생성. `agent-browser` 0.45.0 등록 |
+| 2026-12-09 | `find-skills` (b8bd983) 등록 |
