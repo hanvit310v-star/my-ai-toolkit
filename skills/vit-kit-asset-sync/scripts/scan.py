@@ -4,6 +4,7 @@ scan.py — 에셋(스킬·플러그인·파일)을 툴킷에 가져오기 전�
 
 사용법
   python3 -I scan.py <검사할 폴더·파일·zip>            검사하고 결과 표를 보여줌
+  python3 -I scan.py <경로> --full                      전체 내용까지 길게 보기 (기본은 한 화면 요약)
   python3 -I scan.py <경로> --json                      결과를 JSON으로 (프로그램용)
   python3 -I scan.py <경로> --diff <이름>               예전에 승인해 둔 지문과 비교해 '바뀐 파일만' 검사 (업데이트용)
   python3 -I scan.py --record <이름> <통과|승인|거부> "메모" [--of <경로>]
@@ -455,7 +456,40 @@ def diff_against(sc, name):
     return {"changed": sorted(changed), "removed": removed, "same": same, "approved_tree": old.get("tree", "")[:12]}
 
 
-def report(sc, target, as_json=False, diff=None):
+SHORT = {
+    "secret": "키·비밀번호 노출", "pipe-shell": "받아서 바로 실행", "decode-exec": "숨긴 코드 실행",
+    "reverse-shell": "원격 조종", "destructive": "전체 삭제", "credential-read": "비밀 폴더 읽기",
+    "exfil": "외부 전송 주소", "ai-bypass": "안전장치 해제", "injection": "AI 몰래 시키기",
+    "persist": "자동 실행 등록", "sudo": "관리자 권한", "install": "프로그램 설치", "code-exec": "명령 실행",
+    "network": "인터넷 통신", "env-read": "키·환경변수 읽기", "delete": "파일 삭제",
+    "tools-wide": "강한 도구 무제한", "claude-config": "Claude 설정 변경", "odd-url": "수상한 주소",
+    "svg-script": "그림 속 스크립트", "hidden-char": "숨은 글자", "binary": "실행 파일", "symlink": "바로가기",
+    "entropy": "숨긴 코드 의심", "blob": "암호문 덩어리", "long-line": "비정상 긴 줄", "unpinned": "버전 미고정",
+    "install-hook": "설치 때 자동 실행", "config-file": "훅·MCP 설정", "big": "큰 파일",
+    "nested-archive": "압축 속 압축", "unknown-binary": "알 수 없는 파일", "vendor-dir": "외부 패키지 폴더",
+    "git-dir": ".git 포함", "zip-escape": "위험한 zip", "secret-file": "비밀 파일", "weird-name": "이상한 파일명",
+}
+COMPACT_ROWS = 6
+
+
+def diff_against(sc, name):
+    """예전에 승인한 지문과 비교 → (바뀐·새 파일 집합, 지워진 파일, 안 바뀐 개수). 기준이 없으면 None"""
+    old = load_manifest(name)
+    if not old:
+        return None
+    oldf = old.get("files", {})
+    changed = {r for r, h in sc.hashes.items() if oldf.get(r) != h}
+    removed = sorted(set(oldf) - set(sc.hashes))
+    same = len(sc.hashes) - len(changed)
+    sc.all_counts = dict(sc.counts)   # 위험 등급·권한 지도는 바뀐 파일만이 아니라 전체 기준
+    # 안 바뀐 파일의 신호는 이미 승인한 것이므로 이번 판정에서 제외 → 바뀐 파일만 다시 봄
+    sc.findings = [f for f in sc.findings if f["file"] in changed]
+    sc.counts = {k: c for k, c in sc.counts.items() if k[0] in changed}
+    return {"changed": sorted(changed), "removed": removed, "same": same, "approved_tree": old.get("tree", "")[:12]}
+
+
+def report(sc, target, as_json=False, diff=None, full=False):
+    """기본은 한 화면 카드(판정·문제 상위 몇 줄·한 줄 결론). --full 이면 전체 내용도 붙임"""
     high, warn = verdict(sc)
     code = 2 if high else (1 if warn else 0)
     tier, tier_why, tier_do = risk_tier(sc)
@@ -467,74 +501,54 @@ def report(sc, target, as_json=False, diff=None):
                           "high": high, "warn": warn, "findings": sc.findings,
                           "skipped": sc.skipped, "domains": sc.domains}, ensure_ascii=False, indent=2))
         return code
-    icon = {0: "✅ 통과", 1: "🟡 검토 필요", 2: "🔴 차단"}[code]
-    print(f"## 🛡️ 보안 검사 결과 — {icon}\n")
-    print("| 항목 | 값 |\n|---|---|")
-    print(f"| 검사 대상 | `{target}` |")
-    print(f"| 읽은 파일 | {sc.files}개 (스크립트 {len(sc.scripts)}개) |")
-    print(f"| 🧮 위험 등급 | **{tier}등급** — {tier_why} |")
-    print(f"| 🔍 권장 검토 깊이 | {tier_do} |")
-    print(f"| 🔴 위험 신호 | {high}건 |")
-    print(f"| 🟡 확인할 신호 | {warn}건 |")
-    print(f"| 🔏 파일 지문 | `{tree[:12]}` (SHA-256 · 검토한 것과 설치한 것이 같은지 확인용) |")
-    if sc.skipped:
-        print(f"| 검사하지 못한 것 | {len(sc.skipped)}개 (아래 표) |")
-    print()
-    print("**🔐 이 에셋이 할 수 있는 일 (권한 지도)** — 설명에 없는 능력이 있으면 의심하세요\n")
+    icon = {0: "✅ 통과", 1: "🟡 확인 필요", 2: "🔴 멈춤"}[code]
+    print(f"### 🛡️ 보안 검사 — {icon} · {tier}등급")
+    print(f"`{target}` · 파일 {sc.files}개 · 🔴 {high} · 🟡 {warn} · 지문 `{tree[:12]}`\n")
     if caps:
-        print("- " + " · ".join(caps))
-    elif sc.scripts:
-        print("- 스크립트가 있지만 알려진 위험 능력(통신·삭제·설치 등)은 발견되지 않음 — 그래도 스크립트가 설명대로만 동작하는지 읽어 보세요")
-    else:
-        print("- 없음 (읽기만 하는 문서) — 설명 글 외에 하는 일이 확인되지 않음")
-    print()
+        print("할 수 있는 일: " + " · ".join(caps) + "\n")
     if diff is not None:
-        print("**🔁 변경분 비교** (예전에 승인한 지문 `%s` 기준 — 안 바뀐 %d개 파일은 이미 승인했으므로 다시 보지 않음)\n" % (diff["approved_tree"], diff["same"]))
         if not diff["changed"] and not diff["removed"]:
-            print("- 승인했던 것과 **완전히 같습니다.** 추가 검토가 필요 없습니다.\n")
+            print("🔁 승인했던 것과 **완전히 같음**\n")
         else:
-            for r in diff["changed"][:30]:
-                print(f"- ✏️ 바뀌거나 새로 생김: `{r}`")
-            for r in diff["removed"][:30]:
-                print(f"- ➖ 사라짐: `{r}`")
-            print()
+            names = ", ".join(f"`{r}`" for r in diff["changed"][:4]) + (" …" if len(diff["changed"]) > 4 else "")
+            print(f"🔁 바뀐 파일 {len(diff['changed'])}개 (안 바뀐 {diff['same']}개는 건너뜀): {names}\n")
     for note in sc.notes:
         print(f"> ⚠️ {note}")
     if sc.findings:
         order = {HIGH: 0, WARN: 1}
         rows = sorted(sc.findings, key=lambda f: (order[f["sev"]], f["file"], f["line"]))
-        print("| 등급 | 위치 | 무슨 문제로 보이나 | 발췌 |\n|---|---|---|---|")
-        last = {}
-        for f in rows:
-            last[(f["file"], f["id"])] = f
-        for f in rows:
+        shown = rows if full else rows[:COMPACT_ROWS]
+        print("| | 위치 | 문제 |\n|---|---|---|")
+        for f in shown:
             where = f["file"] + (f":{f['line']}" if f["line"] else "")
-            txt = f["text"].replace("|", "\\|").replace("`", "'")
-            total = sc.counts[(f["file"], f["id"])]
-            tail = f" (같은 종류 총 {total}건)" if total > MAX_SHOW and last[(f["file"], f["id"])] is f else ""
-            print(f"| {'🔴' if f['sev'] == HIGH else '🟡'} | `{where}` | {f['label']}{tail} | `{txt}` |")
-        print()
-    if sc.skipped:
-        print("**검사하지 못한 것** (안에 뭐가 있는지 모름 — 직접 확인이 필요해요)\n")
-        for why, rel in sc.skipped[:15]:
-            print(f"- `{rel}` — {why}")
-        if len(sc.skipped) > 15:
-            print(f"- … 외 {len(sc.skipped) - 15}개")
+            txt = f["text"].replace("|", "\\|").replace("`", "'")[: (90 if full else 36)]
+            extra = f" `{txt}`" if txt else ""
+            print(f"| {'🔴' if f['sev'] == HIGH else '🟡'} | `{where}` | {SHORT.get(f['id'], f['label'])}{extra} |")
+        if len(rows) > len(shown):
+            print(f"\n…외 {len(rows) - len(shown)}건 (전체는 `--full`)")
         print()
     outside = sorted(((h, c) for h, c in sc.domains.items() if not trusted(h)), key=lambda x: -x[1])
-    if outside:
-        print("**🌐 글 안에 나오는 외부 주소** (처음 보는 주소는 어디에 쓰는지 확인하세요)\n")
-        print(", ".join(f"`{h}`×{c}" for h, c in outside[:20]) + (" …" if len(outside) > 20 else ""))
-        print()
-    print("**다음 단계**")
+    if sc.skipped or outside:
+        bits = []
+        if sc.skipped:
+            bits.append(f"못 본 것 {len(sc.skipped)}개")
+        if outside:
+            bits.append("낯선 주소 " + ", ".join(f"`{h}`" for h, _ in outside[:3]) + (" …" if len(outside) > 3 else ""))
+        print("· " + " · ".join(bits) + "\n")
+    if full:
+        for why, rel in sc.skipped[:15]:
+            print(f"- 못 본 것 `{rel}` — {why}")
+        if outside:
+            print("- 외부 주소: " + ", ".join(f"`{h}`×{c}" for h, c in outside[:20]))
+        print(f"- 검토 깊이: {tier_do}\n")
     if code == 2:
-        print("- 🔴가 있어 **가져오지 않습니다.** 위 표를 보고 사용자가 직접 판단하세요.")
-        print("- 정말 필요하면 AI가 각 🔴를 설명한 뒤, 사용자가 **그 내용을 알고 직접 승인**한 경우에만 진행합니다.")
-    elif tier == "A" and code == 0:
-        print("- A등급이고 신호가 없어 추가 검토 없이 가져올 수 있습니다. (설명 글 속 지시가 이 툴킷 규칙과 충돌하는지만 AI가 훑어봅니다)")
+        print("👉 **가져오지 않습니다.** 위험한 부분을 설명드리고, 직접 승인하실 때만 진행합니다.")
+    elif code == 1:
+        print(f"👉 {tier}등급 기준으로 AI가 확인한 뒤, 의심되면 물어봅니다.")
+    elif tier == "A":
+        print("👉 추가 검토 없이 가져올 수 있습니다.")
     else:
-        print(f"- {tier}등급 권장 깊이대로 AI가 검토합니다: {tier_do}")
-        print("- 의심스러운 것이 하나라도 있으면 사용자에게 보여 주고, 승인(y)을 받은 뒤에만 가져옵니다.")
+        print(f"👉 {tier}등급 기준으로 AI가 확인한 뒤 가져옵니다.")
     return code
 
 
@@ -632,7 +646,7 @@ def main():
             diff = diff_against(sc, diff_name)
             if diff is None:
                 sc.notes.append(f"'{diff_name}'의 예전 지문 기록이 없어 전체를 검사했습니다.")
-        code = report(sc, os.path.basename(target.rstrip("/")) or target, as_json, diff)
+        code = report(sc, os.path.basename(target.rstrip("/")) or target, as_json, diff, "--full" in sys.argv)
     except (zipfile.BadZipFile, ValueError) as e:
         print(f"❌ 열 수 없거나 위험한 압축 파일입니다: {e}")
         code = 2

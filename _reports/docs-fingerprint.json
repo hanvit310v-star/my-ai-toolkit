@@ -1,5 +1,5 @@
 {
-  "doc_version": "5.6",
+  "doc_version": "5.7",
   "skills": {
     "vit-all-skills-guide": "8c2eb38dc66d",
     "vit-design-video-make": "15a26e78e0da",
@@ -7,7 +7,7 @@
     "vit-dev-gsd-guide": "e40d32b5f14e",
     "vit-dev-mcp-make": "3e6de2604855",
     "vit-dev-sound-make": "07180161bebb",
-    "vit-kit-asset-sync": "02f9ae7d5c13",
+    "vit-kit-asset-sync": "59f0c8eb9769",
     "vit-kit-skills-check": "182f1e0fe7e9",
     "vit-kit-skills-find": "bd657e8989cc",
     "vit-web-browser-auto": "207fe3247a91",
