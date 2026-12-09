@@ -1,13 +1,13 @@
 {
-  "doc_version": "4.1",
+  "doc_version": "4.3",
   "skills": {
-    "vit-all-skills-guide": "7310676fba24",
+    "vit-all-skills-guide": "2fb268935fb1",
     "vit-design-video-make": "15a26e78e0da",
     "vit-design-website-make": "e64c78c01f60",
     "vit-dev-gsd-guide": "e40d32b5f14e",
     "vit-dev-mcp-make": "3e6de2604855",
     "vit-dev-sound-make": "07180161bebb",
-    "vit-kit-asset-sync": "eff6cd761e3d",
+    "vit-kit-asset-sync": "ab563119fb54",
     "vit-kit-skills-check": "182f1e0fe7e9",
     "vit-kit-skills-find": "bd657e8989cc",
     "vit-web-browser-auto": "207fe3247a91",
