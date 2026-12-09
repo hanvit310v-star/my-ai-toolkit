@@ -1,6 +1,6 @@
 ---
 name: vit-web-browser-auto
-description: "🧰[🌐웹] 브라우저를 열고 클릭·입력·캡처·데이터 추출을 자동화. Use for any task that needs a real web browser - open a site, fill forms, take screenshots, scrape data, test web apps."
+description: "🌐 웹사이트 열고 클릭·입력·캡처"
 metadata:
   ko-name: "브라우저 자동 조작"
   category: "web"
