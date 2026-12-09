@@ -9,6 +9,8 @@ MY-AI-TOOLKIT 빌드 스크립트 (vit-kit-asset-sync 전용)
   3. Claude(웹·앱) 업로드용 zip을 claude-ai/ 에 새로 만들기
   4. Claude Code 플러그인 설정(.claude-plugin/marketplace.json)의 스킬 목록 갱신
   5. MY-AI-TOOLKIT.md 와 README.md 의 자동 목록 표 갱신
+  · 받아 온 스킬(원본 주소가 있는 것)에는 🔔 원본 업데이트 알림 규칙을 자동 삽입하고,
+    check_updates.py 로 원본 최신 여부를 확인해 _reports/update-status.json 을 갱신 (실패해도 빌드는 계속)
   6. 📑 문서 동기화 점검 — 폴더 구조·문서 버전·변경 기록이 실제와 어긋나면 ⚠️ 로 알리고
      종료 코드 3 으로 끝남 (문서를 고친 뒤 다시 실행하면 통과 → 그다음에 깃허브 업로드)
 
@@ -23,6 +25,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import zipfile
 
@@ -274,6 +277,60 @@ def ensure_failsafe(skill):
     return False
 
 
+UP_START, UP_END = "<!-- VIT-UPDATE:START -->", "<!-- VIT-UPDATE:END -->"
+UPDATE_NOTE = """> 🔔 **원본 업데이트 알림 규칙** (MY-AI-TOOLKIT 공통 · 빌드 때 자동으로 들어감 — 직접 고치지 말 것)
+> 이 스킬로 **작업을 시작하기 전에** 원본이 새로워졌는지 조용히 한 번 확인합니다. (확인 때문에 작업을 막거나 늦추지 않습니다)
+> 1. 툴킷 폴더가 보이면 `_reports/update-status.json`에서 `{name}` 항목을 읽습니다. 파일이 3일보다 오래됐거나 항목이 없고 python3도 쓸 수 있으면 `python3 <툴킷>/skills/vit-kit-asset-sync/scripts/check_updates.py <툴킷> {name}` 을 실행합니다. (몇 초, 실패하면 무시)
+> 2. 툴킷 폴더가 안 보이거나 확인이 안 되면 **아무 말 없이** 넘어갑니다.
+> 3. `update`가 `true`이면 본 작업 **앞에** 아래 한 줄 표를 보여 주고, 이어서 사용자 요청을 평소처럼 처리합니다. 같은 대화에서 두 번 알리지 않습니다. `false`·`null`이면 아무 말도 하지 않습니다.
+>
+> | 🔔 원본 업데이트 | |
+> |---|---|
+> | 스킬 | `/{name}` (지금 버전 → 원본 최신 버전) |
+> | 바뀐 내용 | (`note` 한 줄) |
+> | 업데이트하려면 | **툴킷 업데이트해줘** 라고 말하면 됩니다 (말하기 전에는 바꾸지 않습니다) |"""
+
+
+def has_source(skill):
+    m = skill["meta"]
+    return m.get("origin", "") not in NO_ORIGIN and bool(m.get("source"))
+
+
+def ensure_update_notice(skill):
+    """받아 온 스킬에는 원본 업데이트 알림 규칙을 FAILSAFE 바로 아래에 넣고, 해당 없으면 지운다."""
+    body = skill["body"]
+    pat = re.compile(r"\n*" + re.escape(UP_START) + r".*?" + re.escape(UP_END) + r"\n*", re.S)
+    if has_source(skill):
+        block = f"{UP_START}\n{UPDATE_NOTE.replace('{name}', skill['name'])}\n{UP_END}"
+        if pat.search(body):
+            new_body = pat.sub(lambda _: "\n\n" + block + "\n\n", body, count=1)
+        elif FS_END in body:
+            new_body = body.replace(FS_END, FS_END + "\n\n" + block, 1)
+        else:
+            new_body = block + "\n\n" + body
+    else:
+        new_body = pat.sub("\n\n", body, count=1) if pat.search(body) else body
+    if new_body != body:
+        path = os.path.join(skill["dir"], "SKILL.md")
+        text = open(path, encoding="utf-8").read()
+        head = text[: len(text) - len(body)] if text.endswith(body) else None
+        if head is None:
+            raise SystemExit(f"{skill['name']}: SKILL.md 본문 위치를 찾지 못함")
+        open(path, "w", encoding="utf-8").write(head + new_body)
+        skill["body"] = new_body
+        return True
+    return False
+
+
+def run_update_check(root):
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_updates.py")
+    try:
+        r = subprocess.run([sys.executable, script, root], capture_output=True, text=True, timeout=120)
+        print(r.stdout.rstrip())
+    except Exception as e:
+        print(f"   ➖ 원본 업데이트 확인을 건너뜀 ({type(e).__name__})")
+
+
 def build_zip(skill, outdir):
     """Claude(웹·앱)용 zip: 맨 위에 스킬 폴더, SKILL.md 머리말은 name/description 만 남김."""
     zpath = os.path.join(outdir, skill["name"] + ".zip")
@@ -397,6 +454,10 @@ def main():
     if changed:
         print("🚨 작동 실패 알림 규칙 삽입·갱신:", ", ".join(changed))
 
+    changed = [s["name"] for s in skills if ensure_update_notice(s)]
+    if changed:
+        print("🔔 원본 업데이트 알림 규칙 삽입·갱신:", ", ".join(changed))
+
     # 1) 안내 스킬 목록
     guide = next((s for s in skills if s["name"] == GUIDE), None)
     if guide:
@@ -431,6 +492,10 @@ def main():
         ok2 = replace_block(os.path.join(root, fname), "<!-- COUNT:START -->", "<!-- COUNT:END -->",
                             f"{len(skills)}개 (마지막 빌드 {today})", inline=True)
         print(f"📝 {fname} 표 갱신" if ok else f"⚠️  {fname} 에 표 자리(CATALOG 표시)가 없음")
+
+    # 4.5) 받아 온 스킬의 원본 업데이트 확인 (인터넷이 안 돼도 빌드는 계속)
+    print("\n🔔 원본 업데이트 확인")
+    run_update_check(root)
 
     # 5) 문서 동기화 점검 (어긋나면 ⚠️ 를 알리고, 고친 뒤 다시 빌드할 때까지 실패로 끝냄)
     warns, cur = docs_sync_check(root, skills)
