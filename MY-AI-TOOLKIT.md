@@ -6,8 +6,8 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 3.7 (`vit-` 통일 · 작동 점검 · 짧은 설명 · 자동 관리 · 깃허브 필수 업로드 · 문서 자동 최신화 · 새 기기 자동 등록 · 외부 에셋 3개 추가 · 자동 적용형은 스킬화 제외 · 원본 업데이트 알림) |
-| 등록된 스킬 | <!-- COUNT:START -->8개 (마지막 빌드 2026-12-09)<!-- COUNT:END --> |
+| 문서 버전 | 3.9 (`vit-` 통일 · 작동 점검 · 짧은 설명 · 자동 관리 · 깃허브 필수 업로드 · 문서 자동 최신화 · 새 기기 자동 등록 · 외부 에셋 3개 추가 · 자동 적용형은 스킬화 제외 · 원본 업데이트 알림 · 외부 에셋 5개 추가) |
+| 등록된 스킬 | <!-- COUNT:START -->13개 (마지막 빌드 2026-12-09)<!-- COUNT:END --> |
 | 저장소 | https://github.com/hanvit310v-star/my-ai-toolkit (비공개) |
 
 ---
@@ -138,10 +138,15 @@ vit - 분류 - 대상 - 동작          예) vit-web-browser-auto
 | 분류 | 스킬 이름 (부르는 법) | 하는 일 | 이렇게 말해 보세요 | 원래 이름 | 버전 |
 |---|---|---|---|---|---|
 | 📋 전체 안내 | `/vit-all-skills-guide` | 내 스킬 전체 안내 | 내 스킬 뭐 있어? | 직접 만듦 | 2.1 |
+| 🎨 디자인 | `/vit-design-video-make` | AI 영상 제작 시스템 (설치 안내) | 이 영상 느낌으로 45초짜리 설명 영상 만들어줘 | OpenMontage | 4b5c6d9 |
 | 🎨 디자인 | `/vit-design-website-make` | 회사·제품 웹사이트 디자인 제작 | 우리 카페 소개 웹사이트 만들어줘 | taste-skill | 952435f |
 | 🌐 웹·브라우저 | `/vit-web-browser-auto` | 브라우저 자동 조작 | 이 사이트 열어서 로그인 버튼 눌러보고 스크린샷 찍어줘 | agent-browser | 0.45.0 |
+| 🌐 웹·브라우저 | `/vit-web-sns-find` | 유튜브·SNS 글 검색·읽기 (설치 안내) | 이 유튜브 영상 자막 읽어서 요약해줘 | Agent-Reach | 1.6.1 |
+| 🌐 웹·브라우저 | `/vit-web-video-check` | 영상 장면·자막 보고 분석 | 이 유튜브 영상 처음 10초 훅이 뭐야? | watch | 0.3.2 |
+| 🌐 웹·브라우저 | `/vit-web-video-convert` | 영상 링크로 영상·소리·자막 받기 (설치 안내) | 이 유튜브 영상 소리만 mp3로 받아줘 | yt-dlp | 2026.12.06 |
 | 💻 개발 | `/vit-dev-gsd-guide` | GSD 개발 흐름 설치·사용 안내 | GSD로 새 프로젝트 시작하고 싶어 | get-shit-done | bdcaab2 (보관본) |
 | 💻 개발 | `/vit-dev-mcp-make` | MCP 서버 만드는 방법 안내 | 슬랙과 연결되는 MCP 서버 만들어줘 | mcp-builder | c82f95b |
+| 💻 개발 | `/vit-dev-sound-make` | 효과음 만들기·소리 듣기 (설치 안내) | 성공했을 때 나는 부드러운 효과음 만들어줘 | earshot | 1.0.0 |
 | 🧰 툴킷 관리 | `/vit-kit-asset-sync` 🤖자동 | 툴킷 자동 관리 (부를 필요 없음) | (스킬·파일을 그냥 주기만 하면 자동) | 직접 만듦 | 1.3 |
 | 🧰 툴킷 관리 | `/vit-kit-skills-check` | 스킬 작동 점검 | 스킬 점검해줘 | 직접 만듦 | 1.0 |
 | 🧰 툴킷 관리 | `/vit-kit-skills-find` | 새 스킬 찾아 추천 (인터넷 검색) | 피그마 관련 스킬 있어? | find-skills | b8bd983 |
@@ -187,3 +192,5 @@ MY-AI-TOOLKIT/
 | 2026-12-09 | 3.5: **툴킷 관련 변경은 문서만 고쳐도 항상 깃허브 업로드.** 변경 시 README·규칙 문서 자동 최신화 + `build.py`에 문서 동기화 점검 추가. 새 기기에서 등록 안 된 스킬(`vit-kit-asset-sync` 포함)을 저장 카드로 자동 안내. `push.sh`는 연결 실패 시 `.git` 찌꺼기가 남지 않도록 사전 확인 |
 | 2026-12-09 | 3.6: 에셋 3개 추가 — `mcp-builder` → `vit-dev-mcp-make`(폴더째 복사), `taste-skill` → `vit-design-website-make`(원본 40MB라 첫 사용 때 내려받는 안내 스킬, 검토한 커밋에 고정), `get-shit-done` → `vit-dev-gsd-guide`(설치형 프로그램이라 안내 스킬, 받은 저장소는 보관됨 → `open-gsd/gsd-core` 기준) |
 | 2026-12-09 | 3.7: **스킬로 만들지 않는 기준 추가** — 넣기만 해도 저절로 적용되는 것(규칙·지침 파일 등)은 스킬화 제외, 문서에 반영. **원본 업데이트 알림 추가** — 받아 온 스킬에 🔔 규칙 자동 삽입, `check_updates.py`·`_reports/update-status.json`, 빌드 때마다 최신 여부 확인 |
+| 2026-12-09 | 3.8: 에셋 5개 추가 — `Agent-Reach` → `vit-web-sns-find`, `yt-dlp` → `vit-web-video-convert`, `watch`(claude-video) → `vit-web-video-check`(스크립트째 복사), `earshot` → `vit-dev-sound-make`, `OpenMontage` → `vit-design-video-make`(원본 93MB·AGPL이라 첫 사용 때 내려받는 안내 스킬, 검토한 커밋에 고정). 프로그램인 4개는 안내 스킬, 설치할 때 검토한 버전에 고정. `check_updates.py`가 릴리스 이름표(`metadata.release`)로 원본 업데이트를 확인하고, `update_check: off`로 끌 수 있음 |
+| 2026-12-09 | 3.9: `vit-design-video-make` 삭제 스크립트 안내 문구 정리 (점검 도구가 파일 이름으로 오인하지 않게) |

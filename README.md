@@ -66,16 +66,21 @@ Claude Code에서 `/vit`를 치면 **내 스킬만** 모아서 보여요. (`/vit
 
 ---
 
-## 📋 들어 있는 스킬 <!-- COUNT:START -->8개 (마지막 빌드 2026-12-09)<!-- COUNT:END -->
+## 📋 들어 있는 스킬 <!-- COUNT:START -->13개 (마지막 빌드 2026-12-09)<!-- COUNT:END -->
 
 <!-- CATALOG:START -->
 | 분류 | 스킬 이름 (부르는 법) | 하는 일 | 이렇게 말해 보세요 | 원래 이름 | 버전 |
 |---|---|---|---|---|---|
 | 📋 전체 안내 | `/vit-all-skills-guide` | 내 스킬 전체 안내 | 내 스킬 뭐 있어? | 직접 만듦 | 2.1 |
+| 🎨 디자인 | `/vit-design-video-make` | AI 영상 제작 시스템 (설치 안내) | 이 영상 느낌으로 45초짜리 설명 영상 만들어줘 | OpenMontage | 4b5c6d9 |
 | 🎨 디자인 | `/vit-design-website-make` | 회사·제품 웹사이트 디자인 제작 | 우리 카페 소개 웹사이트 만들어줘 | taste-skill | 952435f |
 | 🌐 웹·브라우저 | `/vit-web-browser-auto` | 브라우저 자동 조작 | 이 사이트 열어서 로그인 버튼 눌러보고 스크린샷 찍어줘 | agent-browser | 0.45.0 |
+| 🌐 웹·브라우저 | `/vit-web-sns-find` | 유튜브·SNS 글 검색·읽기 (설치 안내) | 이 유튜브 영상 자막 읽어서 요약해줘 | Agent-Reach | 1.6.1 |
+| 🌐 웹·브라우저 | `/vit-web-video-check` | 영상 장면·자막 보고 분석 | 이 유튜브 영상 처음 10초 훅이 뭐야? | watch | 0.3.2 |
+| 🌐 웹·브라우저 | `/vit-web-video-convert` | 영상 링크로 영상·소리·자막 받기 (설치 안내) | 이 유튜브 영상 소리만 mp3로 받아줘 | yt-dlp | 2026.12.06 |
 | 💻 개발 | `/vit-dev-gsd-guide` | GSD 개발 흐름 설치·사용 안내 | GSD로 새 프로젝트 시작하고 싶어 | get-shit-done | bdcaab2 (보관본) |
 | 💻 개발 | `/vit-dev-mcp-make` | MCP 서버 만드는 방법 안내 | 슬랙과 연결되는 MCP 서버 만들어줘 | mcp-builder | c82f95b |
+| 💻 개발 | `/vit-dev-sound-make` | 효과음 만들기·소리 듣기 (설치 안내) | 성공했을 때 나는 부드러운 효과음 만들어줘 | earshot | 1.0.0 |
 | 🧰 툴킷 관리 | `/vit-kit-asset-sync` 🤖자동 | 툴킷 자동 관리 (부를 필요 없음) | (스킬·파일을 그냥 주기만 하면 자동) | 직접 만듦 | 1.3 |
 | 🧰 툴킷 관리 | `/vit-kit-skills-check` | 스킬 작동 점검 | 스킬 점검해줘 | 직접 만듦 | 1.0 |
 | 🧰 툴킷 관리 | `/vit-kit-skills-find` | 새 스킬 찾아 추천 (인터넷 검색) | 피그마 관련 스킬 있어? | find-skills | b8bd983 |
