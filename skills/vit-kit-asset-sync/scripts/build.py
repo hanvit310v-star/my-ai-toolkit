@@ -382,19 +382,29 @@ def run_update_check(root):
 
 
 def build_zip(skill, outdir):
-    """Claude(웹·앱)용 zip: 맨 위에 스킬 폴더, SKILL.md 머리말은 name/description 만 남김."""
+    """Claude(웹·앱)용 zip: 맨 위에 스킬 폴더, SKILL.md 머리말은 name/description 만 남김.
+    같은 내용이면 항상 같은 파일이 되도록(시간·순서 고정) 만든다 → 안 바뀐 스킬의 zip은 다시 올릴 필요가 없음."""
     zpath = os.path.join(outdir, skill["name"] + ".zip")
+
+    def put(z, rel, data, mode=0o644):
+        info = zipfile.ZipInfo(rel, date_time=(1980, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = (mode & 0xFFFF) << 16
+        z.writestr(info, data)
+
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
-        for base, _, files in os.walk(skill["dir"]):
+        for base, dirs, files in os.walk(skill["dir"]):
+            dirs.sort()
             for f in sorted(files):
                 full = os.path.join(base, f)
                 rel = os.path.relpath(full, os.path.dirname(skill["dir"]))
                 if rel == f"{skill['name']}/SKILL.md":
                     slim = (f"---\nname: {skill['name']}\ndescription: {yaml_str(skill['desc'])}\n---\n\n"
                             + skill["body"])
-                    z.writestr(rel, slim)
+                    put(z, rel, slim)
                 elif "__pycache__" not in rel and not f.startswith("."):
-                    z.write(full, rel)
+                    with open(full, "rb") as fh:
+                        put(z, rel, fh.read(), os.stat(full).st_mode & 0o777)
     return zpath
 
 
