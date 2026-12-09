@@ -169,9 +169,10 @@ def load_skills(root):
 
 def catalog_table(skills, today):
     """안내 스킬 본문에 들어갈 목록 (분류별 표)."""
-    out = [f"_마지막 갱신: {today} · 스킬 {len(skills)}개_", ""]
+    shown = [s for s in skills if s["meta"].get("auto") != "true"]  # 자동 실행 스킬은 안내에서 숨김
+    out = [f"_마지막 갱신: {today} · 스킬 {len(shown)}개 (자동 실행 스킬 {len(skills) - len(shown)}개는 숨김)_", ""]
     for cat, (emo, ko) in CATEGORIES.items():
-        group = [s for s in skills if s["meta"].get("category") == cat]
+        group = [s for s in shown if s["meta"].get("category") == cat]
         if not group:
             continue
         out += [f"#### {emo} {ko} ({len(group)})", "",
@@ -233,7 +234,8 @@ def table_md(skills):
     for cat, (emo, ko) in CATEGORIES.items():
         for s in [s for s in skills if s["meta"].get("category") == cat]:
             m = s["meta"]
-            rows.append(f"| {emo} {ko} | `/{s['name']}` | {m.get('ko-name','')} | {m.get('example','')} "
+            auto = " 🤖자동" if m.get("auto") == "true" else ""
+            rows.append(f"| {emo} {ko} | `/{s['name']}`{auto} | {m.get('ko-name','')} | {m.get('example','')} "
                         f"| {m.get('origin','직접 만듦')} | {m.get('version','-')} |")
     return "\n".join(rows)
 
