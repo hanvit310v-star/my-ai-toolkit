@@ -42,15 +42,15 @@ metadata:
 ### 1. 자동 점검 (스크립트)
 툴킷 폴더를 찾을 수 있으면(찾는 순서는 `vit-kit-asset-sync`와 같음):
 ```bash
-python3 <이 스킬 폴더>/scripts/doctor.py <툴킷 폴더>
+python3 <툴킷 폴더>/skills/vit-kit-skills-check/scripts/doctor.py <툴킷 폴더>
 ```
-툴킷 폴더가 없으면 이 환경에 설치된 스킬 폴더 하나만 점검합니다: `python3 doctor.py <스킬 폴더>`
+툴킷 폴더도 스크립트도 없으면, AI가 아래 2·3번과 각 스킬의 `needs`(필요한 프로그램)를 직접 확인해서 같은 표로 보고합니다.
 - 결과 표는 `_reports/health.md`에 저장됩니다.
 - 점검하는 것: **형식**(이름·설명) · **파일**(빠진 파일) · **프로그램**(필요한 프로그램이 깔렸는지) · **제한**(알려진 한계) · **알림 규칙**(작동 실패 알림이 들어 있는지)
 
 ### 2. 등록 상태 점검 (AI가 직접)
 스크립트가 볼 수 없는 부분은 AI가 확인합니다.
-- 지금 대화에서 실제로 켜져 있는 스킬 목록과 툴킷 목록(`vit-kit-skills-guide/references/catalog.md` 또는 `skills/` 폴더)을 비교합니다.
+- 지금 대화에서 실제로 켜져 있는 스킬 목록과 툴킷 목록(`vit-all-skills-guide` 본문의 최신 목록 표 또는 `skills/` 폴더)을 비교합니다.
 - 툴킷에는 있는데 켜져 있지 않은 스킬 → `⚪ 미등록`
 - **옛 이름과 새 이름이 둘 다 켜져 있음**(예: `agent-browser`와 `/vit-web-browser-auto`) → `🟡 중복`
 
