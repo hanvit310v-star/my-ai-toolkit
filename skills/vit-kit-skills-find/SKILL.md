@@ -1,8 +1,8 @@
 ---
 name: vit-kit-skills-find
-description: "🧰 필요한 스킬 찾아서 추천 (find-skills)"
+description: "🧰 쓸 만한 스킬 찾고 싶을 때 (find-skills)"
 metadata:
-  ko-name: "새 스킬 찾아 추천 (인터넷 검색)"
+  ko-name: "'이런 일 도와주는 스킬 없나?' 싶을 때 (인터넷 검색)"
   category: "kit"
   example: "피그마 관련 스킬 있어?"
   needs: "검색할 때만 Node.js (npx)"
