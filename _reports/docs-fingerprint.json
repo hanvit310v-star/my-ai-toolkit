@@ -1,0 +1,10 @@
+{
+  "doc_version": "3.5",
+  "skills": {
+    "vit-all-skills-guide": "61d031a8de79",
+    "vit-kit-asset-sync": "ebec0d215043",
+    "vit-kit-skills-check": "2d4065716c9e",
+    "vit-kit-skills-find": "8ff69bec8370",
+    "vit-web-browser-auto": "755b3d107be6"
+  }
+}
