@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-09T13:39:48+00:00",
+  "checked_at": "2026-12-09T14:05:06+00:00",
   "skills": {
     "vit-design-website-make": {
       "origin": "taste-skill",
       "current": "952435f",
-      "latest": "952435f",
-      "update": false,
-      "note": ""
+      "latest": null,
+      "update": null,
+      "note": "확인 못 함 (HTTPError)"
     },
     "vit-dev-gsd-guide": {
       "origin": "get-shit-done",
@@ -39,9 +39,9 @@
     "vit-design-video-make": {
       "origin": "OpenMontage",
       "current": "4b5c6d9",
-      "latest": "4b5c6d9",
-      "update": false,
-      "note": ""
+      "latest": null,
+      "update": null,
+      "note": "확인 못 함 (HTTPError)"
     },
     "vit-dev-sound-make": {
       "origin": "earshot",
