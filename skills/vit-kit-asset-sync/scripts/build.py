@@ -199,7 +199,27 @@ def catalog_table(skills, today):
             out.append(f"| `/{s['name']}` | {m.get('ko-name','')} | {org} | \"{m.get('example','')}\" "
                        f"| {m.get('limits','') or '—'} |")
         out.append("")
+    out += check_snippet(shown)
     return "\n".join(out).rstrip()
+
+
+SAFE_CHECK = re.compile(r"^[a-z0-9][a-z0-9._-]*( (--version|-version|version|-v|-V|doctor))$")
+
+
+def check_snippet(shown):
+    """기기 확인용 명령 모음 — metadata.check 중 '프로그램 이름 + 버전 확인' 모양만 안전하다고 보고 넣는다."""
+    lines = []
+    for s in shown:
+        chk = (s["meta"].get("check") or "").strip()
+        if chk and SAFE_CHECK.match(chk):
+            lines.append(f"chk {s['name']} {chk}")
+    if not lines:
+        return []
+    head = ["#### 🔍 기기 확인 명령 (빌드가 자동으로 채움 — 읽기만 하는 명령, 아무것도 설치하지 않음)", "",
+            "```bash",
+            'chk(){ n="$1"; shift; if ! command -v "$1" >/dev/null 2>&1; then echo "$n 🟡 $1 없음";'
+            ' elif "$@" >/dev/null 2>&1; then echo "$n 🟢"; else echo "$n 🟡 점검 실패"; fi; }']
+    return head + lines + ["```", ""]
 
 
 def inject_catalog(skill, content):
