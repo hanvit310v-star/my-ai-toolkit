@@ -13,13 +13,18 @@
       "strict": false,
       "skills": [
         "./skills/vit-all-skills-guide",
+        "./skills/vit-design-video-make",
         "./skills/vit-design-website-make",
         "./skills/vit-dev-gsd-guide",
         "./skills/vit-dev-mcp-make",
+        "./skills/vit-dev-sound-make",
         "./skills/vit-kit-asset-sync",
         "./skills/vit-kit-skills-check",
         "./skills/vit-kit-skills-find",
-        "./skills/vit-web-browser-auto"
+        "./skills/vit-web-browser-auto",
+        "./skills/vit-web-sns-find",
+        "./skills/vit-web-video-check",
+        "./skills/vit-web-video-convert"
       ],
       "category": "productivity"
     }
