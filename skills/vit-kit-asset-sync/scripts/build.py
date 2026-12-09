@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""
+MY-AI-TOOLKIT 빌드 스크립트 (vit-kit-asset-sync 전용)
+
+하는 일 (사람 손 없이 전부 자동):
+  1. skills/ 안의 모든 스킬이 vit- 이름 규칙을 지키는지 검사
+  2. 안내 스킬(vit-kit-skills-guide)이 읽는 목록 파일 references/catalog.md 생성
+  3. Claude(웹·앱) 업로드용 zip을 claude-ai/ 에 새로 만들기
+  4. Claude Code 플러그인 설정(.claude-plugin/marketplace.json)의 스킬 목록 갱신
+  5. MY-AI-TOOLKIT.md 와 README.md 의 자동 목록 표 갱신
+
+사용법:
+  python3 build.py <MY-AI-TOOLKIT 폴더 경로>          # 검사 + 생성
+  python3 build.py <MY-AI-TOOLKIT 폴더 경로> --check  # 검사만 (파일을 바꾸지 않음)
+
+외부 라이브러리가 필요 없습니다 (파이썬 기본 기능만 사용).
+"""
+import datetime
+import json
+import os
+import re
+import sys
+import zipfile
+
+PREFIX = "vit-"
+CATEGORIES = {
+    # 접두어: (이모지, 한글 이름)
+    "design": ("🎨", "디자인"),
+    "web": ("🌐", "웹·브라우저"),
+    "doc": ("📄", "문서·글쓰기"),
+    "data": ("📊", "데이터"),
+    "dev": ("💻", "개발"),
+    "work": ("⚡", "업무 자동화"),
+    "kit": ("🧰", "툴킷 관리"),
+}
+VERBS = {"make", "check", "fix", "find", "auto", "convert", "guide", "sync"}
+NAME_RE = re.compile(r"^vit-[a-z0-9]+(-[a-z0-9]+)+$")
+REQUIRED_META = ["ko-name", "category", "example"]
+GUIDE = "vit-kit-skills-guide"
+
+
+def parse_frontmatter(text):
+    """SKILL.md 맨 위 --- 사이를 읽는다. 1단계 key: value 와 metadata 아래 2단계만 지원."""
+    if not text.startswith("---"):
+        raise ValueError("SKILL.md 가 --- 로 시작하지 않음")
+    end = text.find("\n---", 3)
+    if end < 0:
+        raise ValueError("SKILL.md 머리말(---)이 닫히지 않음")
+    head = text[3:end].strip("\n")
+    body = text[end + 4:].lstrip("\n")
+    data, meta, in_meta = {}, {}, False
+    for line in head.splitlines():
+        if not line.strip():
+            continue
+        if line.startswith("  ") and in_meta:
+            k, _, v = line.strip().partition(":")
+            meta[k.strip()] = unquote(v.strip())
+            continue
+        in_meta = False
+        k, _, v = line.partition(":")
+        k, v = k.strip(), v.strip()
+        if k == "metadata" and v == "":
+            in_meta = True
+            continue
+        data[k] = unquote(v)
+    data["metadata"] = meta
+    return data, body
+
+
+def unquote(v):
+    if len(v) >= 2 and v[0] == v[-1] == '"':
+        try:
+            return json.loads(v)
+        except ValueError:
+            return v[1:-1]
+    if len(v) >= 2 and v[0] == v[-1] == "'":
+        return v[1:-1].replace("''", "'")
+    return v
+
+
+def yaml_str(v):
+    return json.dumps(v, ensure_ascii=False)
+
+
+def load_skills(root):
+    skills, errors = [], []
+    sdir = os.path.join(root, "skills")
+    for folder in sorted(os.listdir(sdir)):
+        path = os.path.join(sdir, folder, "SKILL.md")
+        if not os.path.isfile(path):
+            continue
+        try:
+            fm, body = parse_frontmatter(open(path, encoding="utf-8").read())
+        except ValueError as e:
+            errors.append(f"{folder}: {e}")
+            continue
+        name, desc, meta = fm.get("name", ""), fm.get("description", ""), fm["metadata"]
+        err = []
+        if name != folder:
+            err.append(f"폴더 이름({folder})과 name({name})이 다름")
+        if not NAME_RE.match(name):
+            err.append("이름은 vit-분류-대상-동작 형식의 영어 소문자·숫자·하이픈이어야 함")
+        if len(name) > 64:
+            err.append("이름이 64자를 넘음")
+        parts = name.split("-")
+        if len(parts) >= 2 and parts[1] not in CATEGORIES:
+            err.append(f"분류 '{parts[1]}'는 허용 목록에 없음: {', '.join(CATEGORIES)}")
+        if len(parts) < 4:
+            err.append("이름은 최소 vit-분류-대상-동작 4부분이어야 함")
+        if len(parts) >= 4 and parts[-1] not in VERBS:
+            err.append(f"마지막 단어(동작) '{parts[-1]}'는 정해진 동사가 아님: {', '.join(sorted(VERBS))}")
+        if not desc:
+            err.append("description 이 비어 있음")
+        if len(desc) > 200:
+            err.append(f"description 이 {len(desc)}자 (200자 이하여야 Claude에 올라감)")
+        if not desc.startswith("🧰["):
+            err.append("description 은 '🧰[분류]' 로 시작해야 함")
+        for k in REQUIRED_META:
+            if not meta.get(k):
+                err.append(f"metadata.{k} 가 없음")
+        if meta.get("category") and len(parts) >= 2 and meta["category"] != parts[1]:
+            err.append("metadata.category 가 이름의 분류와 다름")
+        if err:
+            errors.extend(f"{folder}: {e}" for e in err)
+        skills.append({"name": name, "desc": desc, "meta": meta, "body": body,
+                       "dir": os.path.join(sdir, folder)})
+    return skills, errors
+
+
+def catalog_md(skills, today):
+    lines = [
+        "# 🧰 VIT TOOLKIT 목록 (자동 생성 — 직접 고치지 말 것)",
+        "",
+        f"- 마지막 생성: {today}",
+        f"- 스킬 수: {len(skills)}개",
+        "",
+    ]
+    for cat, (emo, ko) in CATEGORIES.items():
+        group = [s for s in skills if s["meta"].get("category") == cat]
+        if not group:
+            continue
+        lines += [f"## {emo} {ko} ({len(group)})", ""]
+        for s in group:
+            m = s["meta"]
+            lines += [
+                f"### /{s['name']}",
+                f"- ko-name: {m.get('ko-name','')}",
+                f"- summary: {s['desc']}",
+                f"- example: {m.get('example','')}",
+                f"- needs: {m.get('needs','없음')}",
+                f"- origin: {m.get('origin','직접 만듦')}",
+                f"- version: {m.get('version','-')}",
+                "",
+            ]
+    return "\n".join(lines)
+
+
+def table_md(skills):
+    rows = ["| 분류 | 스킬 이름 (부르는 법) | 하는 일 | 이렇게 말해 보세요 | 원래 이름 | 버전 |",
+            "|---|---|---|---|---|---|"]
+    for cat, (emo, ko) in CATEGORIES.items():
+        for s in [s for s in skills if s["meta"].get("category") == cat]:
+            m = s["meta"]
+            rows.append(f"| {emo} {ko} | `/{s['name']}` | {m.get('ko-name','')} | {m.get('example','')} "
+                        f"| {m.get('origin','직접 만듦')} | {m.get('version','-')} |")
+    return "\n".join(rows)
+
+
+def replace_block(path, start, end, content, inline=False):
+    if not os.path.isfile(path):
+        return False
+    text = open(path, encoding="utf-8").read()
+    pat = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
+    if not pat.search(text):
+        return False
+    sep = "" if inline else "\n"
+    text = pat.sub(lambda _: f"{start}{sep}{content}{sep}{end}", text)
+    open(path, "w", encoding="utf-8").write(text)
+    return True
+
+
+def build_zip(skill, outdir):
+    """Claude(웹·앱)용 zip: 맨 위에 스킬 폴더, SKILL.md 머리말은 name/description 만 남김."""
+    zpath = os.path.join(outdir, skill["name"] + ".zip")
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        for base, _, files in os.walk(skill["dir"]):
+            for f in sorted(files):
+                full = os.path.join(base, f)
+                rel = os.path.relpath(full, os.path.dirname(skill["dir"]))
+                if rel == f"{skill['name']}/SKILL.md":
+                    slim = (f"---\nname: {skill['name']}\ndescription: {yaml_str(skill['desc'])}\n---\n\n"
+                            + skill["body"])
+                    z.writestr(rel, slim)
+                elif "__pycache__" not in rel and not f.startswith("."):
+                    z.write(full, rel)
+    return zpath
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        sys.exit(1)
+    root = os.path.abspath(sys.argv[1])
+    check_only = "--check" in sys.argv
+    today = datetime.date.today().isoformat()
+
+    skills, errors = load_skills(root)
+    print(f"🔍 스킬 {len(skills)}개 검사")
+    if errors:
+        print("❌ 규칙 위반:")
+        for e in errors:
+            print("   -", e)
+        sys.exit(2)
+    print("✅ 모든 스킬이 vit- 규칙을 지킴")
+    if check_only:
+        return
+
+    # 1) 안내 스킬 목록
+    guide = next((s for s in skills if s["name"] == GUIDE), None)
+    if guide:
+        os.makedirs(os.path.join(guide["dir"], "references"), exist_ok=True)
+        open(os.path.join(guide["dir"], "references", "catalog.md"), "w", encoding="utf-8").write(
+            catalog_md(skills, today))
+        print("📋 안내 스킬 목록(catalog.md) 갱신")
+
+    # 2) Claude 업로드용 zip
+    outdir = os.path.join(root, "claude-ai")
+    os.makedirs(outdir, exist_ok=True)
+    keep = {s["name"] + ".zip" for s in skills}
+    for f in os.listdir(outdir):
+        if f.endswith(".zip") and f not in keep:
+            os.replace(os.path.join(outdir, f), os.path.join(outdir, f + ".old"))
+            print(f"🗑️  옛 zip 표시: {f} → {f}.old (지워도 됨)")
+    for s in skills:
+        build_zip(s, outdir)
+    print(f"📦 zip {len(skills)}개 생성 → claude-ai/")
+
+    # 3) Claude Code 플러그인 목록
+    mpath = os.path.join(root, ".claude-plugin", "marketplace.json")
+    if os.path.isfile(mpath):
+        mk = json.load(open(mpath, encoding="utf-8"))
+        mk["plugins"][0]["skills"] = [f"./skills/{s['name']}" for s in skills]
+        json.dump(mk, open(mpath, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        open(mpath, "a", encoding="utf-8").write("\n")
+        print("🔌 플러그인 설정 갱신")
+
+    # 4) md / README 표
+    table = table_md(skills)
+    for fname in ["MY-AI-TOOLKIT.md", "README.md"]:
+        ok = replace_block(os.path.join(root, fname), "<!-- CATALOG:START -->", "<!-- CATALOG:END -->", table)
+        ok2 = replace_block(os.path.join(root, fname), "<!-- COUNT:START -->", "<!-- COUNT:END -->",
+                            f"{len(skills)}개 (마지막 빌드 {today})", inline=True)
+        print(f"📝 {fname} 표 갱신" if ok else f"⚠️  {fname} 에 표 자리(CATALOG 표시)가 없음")
+
+    print("\n🎉 빌드 완료")
+    for s in skills:
+        print(f"   /{s['name']:<28} {s['meta'].get('ko-name','')}")
+
+
+if __name__ == "__main__":
+    main()
