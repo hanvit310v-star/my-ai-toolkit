@@ -6,7 +6,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 4.7 (폴더 열기만 E · 한 줄 설치 `install.sh` · `vit-` 통일 · 작동 점검 · 짧은 설명 · 자동 관리 · 깃허브 필수 업로드 · 문서 자동 최신화 · 새 기기 자동 등록 · 외부 에셋 3개 추가 · 자동 적용형은 스킬화 제외 · 원본 업데이트 알림 · 외부 에셋 5개 추가 · 설명을 '언제 쓰는지'로 통일 · 스킬이 아닌 에셋 기록·안내 · 기기별 사용 가능 표시 · 작업 속도 규칙 · 쓸 수 없는 스킬의 "쓰려면" 안내) |
+| 문서 버전 | 4.8 (프로그램 설치 `--tools` · 복사본 · 폴더 열기만 E · 한 줄 설치 `install.sh` · `vit-` 통일 · 작동 점검 · 짧은 설명 · 자동 관리 · 깃허브 필수 업로드 · 문서 자동 최신화 · 새 기기 자동 등록 · 외부 에셋 3개 추가 · 자동 적용형은 스킬화 제외 · 원본 업데이트 알림 · 외부 에셋 5개 추가 · 설명을 '언제 쓰는지'로 통일 · 스킬이 아닌 에셋 기록·안내 · 기기별 사용 가능 표시 · 작업 속도 규칙 · 쓸 수 없는 스킬의 "쓰려면" 안내) |
 | 등록된 스킬 | <!-- COUNT:START -->13개 (마지막 빌드 2026-12-10)<!-- COUNT:END --> |
 | 저장소 | https://github.com/hanvit310v-star/my-ai-toolkit (비공개) |
 
@@ -119,8 +119,8 @@ vit - 분류 - 대상 - 동작          예) vit-web-browser-auto
 | 🟢 **A. Claude에 등록** (추천) | AI가 띄워 주는 **저장 카드**에서 저장, 또는 `claude-ai/`의 zip을 *사용자 지정 → 스킬*에 업로드 | Claude + 같은 계정의 Claude Code |
 | 🔵 B. Claude Code 플러그인 | `/plugin marketplace add hanvit310v-star/my-ai-toolkit` → `/plugin install my-ai-toolkit@my-ai-toolkit` | Claude Code만 |
 | 🟡 C. 설치 없이 | 폴더 연결·첨부 후 "툴킷 불러와줘" | 이번 대화만 |
-| 🟠 E. 폴더 열기만 (Code 탭 · 추천) | 툴킷 폴더를 Code 탭에서 열기만 하면 끝. 폴더 안 `.claude/skills`(→ `skills/` 바로가기)를 Claude Code가 자동으로 읽어 `/vit-…` **짧은 이름**으로 즉시 켜짐. 계정 등록·설치 불필요, 이름 중복 없음 | Code 탭 (이 폴더를 연 세션) |
-| 🟣 D. 한 줄 설치 (새 컴퓨터) | 툴킷 폴더에서 `bash install.sh` (`--dry-run`은 미리보기). 폴더 내려받기 → `~/.claude/skills`에 `vit-` 스킬만 복사 → `files/install-extras.sh`(스킬이 아닌 에셋 설치 명령, 있을 때만) 실행. 업데이트도 같은 명령 | Claude Code만 (그 컴퓨터) |
+| 🟠 E. 폴더 열기만 (Code 탭 · 추천) | 툴킷 폴더를 Code 탭에서 열기만 하면 끝. 폴더 안 `.claude/skills`(`skills/`의 복사본, 빌드가 자동으로 똑같이 맞춤 · ZIP으로 받아도 안 깨짐)를 Claude Code가 자동으로 읽어 `/vit-…` **짧은 이름**으로 즉시 켜짐. 계정 등록·설치 불필요, 이름 중복 없음 | Code 탭 (이 폴더를 연 세션) |
+| 🟣 D. 한 줄 설치 (새 컴퓨터) | 툴킷 폴더에서 `bash install.sh` (`--dry-run`은 미리보기). 폴더 내려받기 → `~/.claude/skills`에 `vit-` 스킬만 복사 → `files/install-extras.sh`(스킬이 아닌 에셋 설치 명령, 있을 때만) 실행. `--tools`를 붙이면 스킬이 쓰는 프로그램(ffmpeg·yt-dlp·agent-browser·agent-reach·earshot) 중 **없는 것만** 목록으로 보여주고 하나씩 y/n 확인 후 설치. 업데이트도 같은 명령 | Claude Code만 (그 컴퓨터) |
 
 > 🤖 **새 기기에서는** 폴더를 연결하고 `툴킷 불러와줘`라고만 하면, AI가 **등록 안 된 스킬(`vit-kit-asset-sync` 포함)을 스스로 찾아 저장 카드를 띄웁니다.** zip을 찾아 올릴 필요가 없어요. Claude 설정 화면은 AI가 열 수 없어서, 카드의 **저장** 클릭 한 번만 직접 눌러 주세요.
 
@@ -179,7 +179,7 @@ MY-AI-TOOLKIT/
 ├─ MY-AI-TOOLKIT.md        ← 이 파일 (목차 + AI 실행 지시서)
 ├─ README.md               ← 깃허브 첫 화면 설명
 ├─ CLAUDE.md               ← Claude Code가 이 폴더를 열면 자동으로 읽는 안내
-├─ .claude/skills          ← skills/ 바로가기 (Code 탭이 폴더만 열어도 vit- 스킬을 자동으로 켬)
+├─ .claude/skills          ← skills/ 복사본 (빌드가 자동 동기화 · Code 탭이 폴더만 열어도 vit- 스킬을 자동으로 켬)
 ├─ install.sh              ← 새 컴퓨터 한 줄 설치 (폴더 받기 + vit- 스킬 등록 + files/install-extras.sh 실행)
 ├─ skills/                 ← ⭐ 모든 에셋 (전부 vit- 스킬)
 │   ├─ vit-all-skills-guide/  📋 내 스킬 전체 안내 (목록 표를 본문에 자동 삽입)
@@ -222,3 +222,4 @@ MY-AI-TOOLKIT/
 | 2026-12-09 | 4.5: **쓸 수 없는 스킬 안내.** `/vit-all-skills-guide` 표에 🟡·🔴·⚪ 스킬마다 "쓰려면" 칸(무엇이 없는지 → 뭘 하면 되는지 한 줄)을 추가하고, 목록에 "준비물" 칸(`metadata.needs`)을 자동으로 넣음. 설치 명령은 지어 쓰지 않고 "설치해줘"라고 말하면 해당 스킬이 안내하도록 함. 규칙·내용 삭제는 없음 |
 | 2026-12-10 | 4.6: **새 컴퓨터 한 줄 설치.** 루트에 `install.sh` 추가(폴더 내려받기 → `~/.claude/skills`에 `vit-` 스킬만 복사 → `files/install-extras.sh`가 있으면 실행, `--dry-run` 미리보기 지원, 다른 스킬·기존 폴더는 덮어쓰지 않음). 등록 방법 표에 D 추가, 비공개 저장소 로그인 주의 문구 추가. 임시 폴더로 실행 테스트(스킬 13개 복사 확인) |
 | 2026-12-10 | 4.7: **폴더만 열어도 즉시 사용(방법 E).** `.claude/skills` → `skills/` 바로가기 추가. 새 계정·새 기기의 Code 탭에서 이 폴더를 열기만 하면 `/vit-…` 짧은 이름으로 켜짐. `/vit-x:vit-x` 이중 표시는 계정 등록·플러그인이 붙이는 이름이라 바꿀 수 없음을 문서에 명시 |
+| 2026-12-10 | 4.8: ① `.claude/skills`를 바로가기에서 **진짜 복사본**으로 교체(깃허브 ZIP으로 받으면 바로가기가 깨지기 때문). `build.py`가 빌드할 때마다 `skills/`와 똑같이 자동 동기화. ② `install.sh --tools` 추가 — 없는 프로그램만 보여주고 하나씩 y/n 확인 후 설치(설치 명령은 각 스킬 SKILL.md의 것 그대로, 확인 없이는 설치 안 함, `--dry-run`으로 미리보기) |

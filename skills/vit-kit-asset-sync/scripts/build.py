@@ -562,6 +562,19 @@ def main():
         open(mpath, "a", encoding="utf-8").write("\n")
         print("🔌 플러그인 설정 갱신")
 
+    # 3.5) 폴더만 열어도 켜지게: .claude/skills 에 skills/ 의 진짜 복사본을 둠
+    #      (바로가기는 깃허브 ZIP으로 받으면 깨져서 복사본으로 만든다. 항상 skills/ 와 똑같이 맞춤)
+    import shutil
+    cdir = os.path.join(root, ".claude", "skills")
+    os.makedirs(os.path.join(root, ".claude"), exist_ok=True)
+    if os.path.islink(cdir):
+        os.unlink(cdir)
+    elif os.path.isdir(cdir):
+        shutil.rmtree(cdir)
+    shutil.copytree(os.path.join(root, "skills"), cdir,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
+    print(f"📂 .claude/skills 복사본 갱신 (폴더만 열어도 Code 탭에서 켜짐)")
+
     # 4) md / README 표
     table = table_md(skills)
     for fname in ["MY-AI-TOOLKIT.md", "README.md"]:

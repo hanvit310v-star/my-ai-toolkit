@@ -9,6 +9,8 @@
 # 사용법
 #   bash install.sh             설치 또는 업데이트
 #   bash install.sh --dry-run   실제로 바꾸지 않고 무엇을 할지만 보여줌
+#   bash install.sh --tools     위 설치 뒤에, 스킬이 쓰는 프로그램(ffmpeg·yt-dlp 등) 중 없는 것만
+#                               목록으로 보여주고 하나씩 y/n 확인을 받은 뒤 설치 (확인 없이는 설치 안 함)
 #
 # 안전 장치
 #   - ~/.claude/skills 안에서 'vit-'로 시작하는 폴더만 건드립니다. 다른 스킬은 그대로 둡니다.
@@ -18,7 +20,14 @@ set -u
 export GIT_TERMINAL_PROMPT=0
 REPO_URL="${TOOLKIT_REPO_URL:-https://github.com/hanvit310v-star/my-ai-toolkit.git}"
 SKILLS_DIR="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
-DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
+DRY=0; TOOLS=0
+for a in "$@"; do
+  case "$a" in
+    --dry-run) DRY=1 ;;
+    --tools)   TOOLS=1 ;;
+    *) echo "❌ 알 수 없는 옵션: $a  (쓸 수 있는 것: --dry-run, --tools)"; exit 1 ;;
+  esac
+done
 
 say()  { echo "$*"; }
 fail() { echo "❌ 설치 실패: $1"; exit 1; }
@@ -70,4 +79,55 @@ if [ "$DRY" = 1 ]; then
 else
   say "✅ 설치 완료 — Claude Code를 새로 열고 /vit 를 입력했을 때 목록이 보이면 성공입니다."
   say "   ※ 플러그인(B 방법)과 같이 쓰면 스킬이 두 번 보일 수 있어요. 하나만 쓰세요."
+fi
+
+# ---------------------------------------------------------------
+# --tools : 스킬이 쓰는 프로그램 설치 (없는 것만, 하나씩 확인받고)
+# 설치 명령은 각 스킬(SKILL.md)에 적힌 것을 그대로 씁니다.
+# ---------------------------------------------------------------
+if [ "$TOOLS" = 1 ]; then
+  say ""
+  say "🔧 필요한 프로그램 확인 (이미 있는 건 건너뜁니다)"
+  HAS_BREW=0; command -v brew >/dev/null 2>&1 && HAS_BREW=1
+  # 이름|확인 명령|설명|설치 명령|필요한 도구
+  TOOL_LIST=(
+    "ffmpeg|ffmpeg|영상·소리 변환 (영상 만들기·분석·내려받기 스킬이 씀)|brew install ffmpeg|brew"
+    "yt-dlp|yt-dlp|영상·mp3·자막 내려받기|brew install yt-dlp|brew"
+    "agent-browser|agent-browser|사이트 대신 조작 (브라우저도 함께 내려받음)|npm i -g agent-browser && agent-browser install|npm"
+    "agent-reach|agent-reach|유튜브·SNS 글 읽기 (uv가 먼저 필요)|uv tool install https://github.com/Panniantong/Agent-Reach/releases/download/v1.6.1/agent-reach.zip|uv"
+    "earshot|earshot|효과음 만들기 (약 350MB 파이썬 패키지가 함께 깔림)|python3 -m pip install \"earshot @ git+https://github.com/Leonxlnx/earshot@v1.0.0\"|python3"
+  )
+  MISSING=()
+  for t in "${TOOL_LIST[@]}"; do
+    IFS='|' read -r tname tcmd tdesc tinst tneed <<<"$t"
+    if command -v "$tcmd" >/dev/null 2>&1; then say "   🟢 $tname 이미 있음"; else MISSING+=("$t"); say "   🟡 $tname 없음 — $tdesc"; fi
+  done
+  if [ "${#MISSING[@]}" = 0 ]; then
+    say "   ✅ 모두 준비되어 있습니다."
+  elif [ "$DRY" = 1 ]; then
+    say "   (미리보기) 위 🟡 프로그램을 하나씩 확인받고 설치합니다."
+  elif [ ! -t 0 ]; then
+    say "   ⚠️ 터미널에서 직접 실행해야 확인(y/n)을 받을 수 있어요. 설치는 하지 않았습니다."
+  else
+    for t in "${MISSING[@]}"; do
+      IFS='|' read -r tname tcmd tdesc tinst tneed <<<"$t"
+      if ! command -v "$tneed" >/dev/null 2>&1; then
+        case "$tneed" in
+          brew) say "   ⏭️ $tname 건너뜀: Homebrew가 필요해요. https://brew.sh 안내대로 먼저 설치하세요." ;;
+          uv)   say "   ⏭️ $tname 건너뜀: uv가 필요해요. Claude Code에서 \"agent-reach 설치해줘\"라고 하면 스킬이 안내합니다." ;;
+          *)    say "   ⏭️ $tname 건너뜀: $tneed 가 먼저 필요해요." ;;
+        esac
+        continue
+      fi
+      say ""
+      say "   📦 $tname — $tdesc"
+      say "      실행할 명령: $tinst"
+      read -r -p "      설치할까요? (y/n) " ans
+      if [ "$ans" = "y" ] || [ "$ans" = "Y" ]; then
+        bash -c "$tinst" && say "      ✅ $tname 설치 끝" || say "      ❌ $tname 설치에 실패했어요. 위 오류를 확인하세요."
+      else
+        say "      ⏭️ 건너뜀"
+      fi
+    done
+  fi
 fi
