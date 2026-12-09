@@ -5,7 +5,10 @@ scan.py — 에셋(스킬·플러그인·파일)을 툴킷에 가져오기 전�
 사용법
   python3 -I scan.py <검사할 폴더·파일·zip>            검사하고 결과 표를 보여줌
   python3 -I scan.py <경로> --json                      결과를 JSON으로 (프로그램용)
-  python3 -I scan.py --record <이름> <통과|승인|거부> "메모"   검사·결정 기록을 _reports/scan-log.md 에 한 줄 추가
+  python3 -I scan.py <경로> --diff <이름>               예전에 승인해 둔 지문과 비교해 '바뀐 파일만' 검사 (업데이트용)
+  python3 -I scan.py --record <이름> <통과|승인|거부> "메모" [--of <경로>]
+        결정을 _reports/scan-log.md 에 남기고, --of 를 주면 그 경로의 파일 지문(SHA-256)을
+        _reports/scan-manifests/<이름>.json 에 저장 (나중에 --diff 의 기준이 됨)
 
 종료 코드
   0 = ✅ 통과      (위험 신호 없음)
@@ -21,6 +24,8 @@ scan.py — 에셋(스킬·플러그인·파일)을 툴킷에 가져오기 전�
 """
 import os
 import re
+import math
+import hashlib
 import sys
 import json
 import stat
@@ -137,6 +142,15 @@ RULES = [
     ("svg-script", WARN, "그림·웹 파일 안에 스크립트가 들어 있음", re.compile(r"<script\b", I)),
 ]
 RULE_EXT = {"svg-script": {".svg", ".html", ".htm"}}
+SCRIPT_EXT = {".py", ".sh", ".bash", ".zsh", ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl", ".ps1", ".bat", ".cmd", ".php", ".lua"}
+CODE_EXT = SCRIPT_EXT | {".html", ".htm", ".svg"}
+# 규칙 id → '이 에셋이 할 수 있는 일'(권한 지도)
+CAPS = {
+    "network": "🌐 인터넷 통신", "code-exec": "⚙️ 명령 실행", "delete": "🗑️ 파일 삭제",
+    "install": "📦 프로그램 설치", "env-read": "🔑 환경변수·키 읽기", "persist": "📌 자동 실행 등록",
+    "sudo": "👑 관리자 권한", "claude-config": "🧩 Claude 설정 변경", "pipe-shell": "⬇️ 받아서 바로 실행",
+    "credential-read": "🕵️ 비밀 폴더 읽기", "exfil": "📤 외부로 전송",
+}
 BLOB = re.compile(r"[A-Za-z0-9+/=_\-]{300,}")
 URL = re.compile(r"https?://([A-Za-z0-9.\-]+)", I)
 # bidi 조작·보이지 않는 글자 (이모지에 쓰이는 U+200D, U+FE0F 는 제외)
@@ -148,6 +162,57 @@ TRUSTED = (
     "mozilla.org", "w3.org", "wikipedia.org", "nodejs.org", "ffmpeg.org", "example.com",
     "localhost", "creativecommons.org", "apache.org", "opensource.org", "gnu.org",
 )
+
+
+def entropy(text):
+    """글자 무작위도(섀넌 엔트로피). 보통 글·코드는 4~5 안팎, 암호화·압축된 덩어리는 5.6 이상"""
+    if not text:
+        return 0.0
+    freq = {}
+    for ch in text:
+        freq[ch] = freq.get(ch, 0) + 1
+    n = len(text)
+    return -sum(c / n * math.log2(c / n) for c in freq.values())
+
+
+def tree_hash(hashes):
+    h = hashlib.sha256()
+    for rel in sorted(hashes):
+        h.update(f"{rel}:{hashes[rel]}\n".encode("utf-8", "replace"))
+    return h.hexdigest()
+
+
+def toolkit_root():
+    return os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+
+
+def manifest_path(name):
+    safe = re.sub(r"[^A-Za-z0-9._\-]", "_", name)
+    return os.path.join(toolkit_root(), "_reports", "scan-manifests", safe + ".json")
+
+
+def capabilities(sc):
+    ids = {rid for (_f, rid) in getattr(sc, "all_counts", sc.counts)}
+    return [CAPS[r] for r in CAPS if r in ids]
+
+
+def risk_tier(sc):
+    """위험 등급 → 검토 깊이를 정함 (위험한 것만 깊게 봐서 빠르게)"""
+    ids = {rid for (_f, rid) in getattr(sc, "all_counts", sc.counts)}
+    c_ids = {"binary", "install-hook", "config-file", "install", "persist", "sudo", "pipe-shell", "claude-config"}
+    if ids & c_ids:
+        return "C", "설치·자동 실행·훅·실행 파일이 있음", "전체 정밀 검토: 코드 + 출처 검증 + 설치 명령 확인 (3~5단계 전부)"
+    if sc.scripts or ids & {"network", "code-exec", "delete", "env-read"}:
+        return "B", "스크립트·통신·명령 실행이 있음", "스크립트와 걸린 줄을 읽고 설명과 동작이 맞는지 확인 (3~4단계)"
+    return "A", "설명 글 위주(실행할 코드 없음)", "자동 검사 결과만 확인 (추가 검토 생략)"
+
+
+def load_manifest(name):
+    try:
+        with open(manifest_path(name), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
 
 
 def redact(s):
@@ -168,6 +233,8 @@ class Scan:
         self.skipped = []         # (사유, 경로)
         self.domains = {}         # host → 개수
         self.notes = []
+        self.hashes = {}          # 파일 → SHA-256 (지문)
+        self.scripts = []         # 코드(스크립트) 파일 목록
 
     def add(self, sev, rid, label, rel, line=0, text=""):
         key = (rel, rid)
@@ -203,6 +270,16 @@ class Scan:
         except OSError:
             pass
         self.files += 1
+        h = hashlib.sha256()
+        try:
+            with open(path, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(chunk)
+            self.hashes[rel] = h.hexdigest()
+        except OSError:
+            pass
+        if ext in SCRIPT_EXT:
+            self.scripts.append(rel)
         if base.startswith(".env") or base in (".npmrc", ".pypirc", ".netrc", "id_rsa", "id_ed25519"):
             self.add(HIGH, "secret-file", "비밀 정보가 들어 있는 이름의 파일", rel, 0, base)
         if any(ord(c) < 32 for c in rel):
@@ -238,6 +315,8 @@ class Scan:
         except OSError:
             self.skipped.append(("읽을 수 없음", rel))
             return
+        if ext not in SCRIPT_EXT and lines and lines[0].startswith("#!"):
+            self.scripts.append(rel)
         self.scan_text(lines, rel, ext, base)
 
     def scan_text(self, lines, rel, ext, base):
@@ -251,8 +330,11 @@ class Scan:
                 pass
         if base in ("hooks.json", ".mcp.json", "mcp.json"):
             self.add(WARN, "config-file", "훅·MCP 서버 설정 파일(Claude가 프로그램을 자동으로 실행하게 할 수 있음)", rel, 0, base)
+        self.check_pinning(lines, rel, base)
         for i, raw in enumerate(lines, 1):
             line = raw[:MATCH_CAP]
+            if ext in CODE_EXT and len(raw) >= 120 and entropy(raw[:MATCH_CAP]) > 5.6:
+                self.add(WARN, "entropy", "무작위 문자처럼 보이는 긴 줄(암호화·압축해서 숨긴 코드일 수 있음)", rel, i, raw.strip()[:50] + "…")
             if len(raw) > LONG_LINE and ext not in (".md", ".txt", ".svg", ".json", ".lock", ".csv", ".xml"):
                 self.add(WARN, "long-line", f"한 줄이 {len(raw)}자로 비정상적으로 김(압축·숨김 코드일 수 있음)", rel, i, raw[:60] + "…")
             m = HIDDEN_HIGH.search(line)
@@ -275,6 +357,23 @@ class Scan:
                 self.add(WARN, "blob", "300자 넘게 이어진 암호문 같은 덩어리(숨긴 코드·데이터일 수 있음)", rel, i, line.strip()[:50] + "…")
             for host in URL.findall(line):
                 self.domains[host.lower()] = self.domains.get(host.lower(), 0) + 1
+
+    def check_pinning(self, lines, rel, base):
+        """공급망 점검: 설치할 패키지의 버전이 고정돼 있는지 (고정 안 되면 나중에 바뀐 악성 버전이 깔릴 수 있음)"""
+        loose = []
+        if re.match(r"requirements.*\.txt$", base):
+            loose = [l.strip() for l in lines if l.strip() and not l.lstrip().startswith(("#", "-")) and "==" not in l]
+        elif base == "package.json":
+            try:
+                pkg = json.loads("\n".join(lines))
+                for sect in ("dependencies", "devDependencies", "optionalDependencies"):
+                    for k, v in (pkg.get(sect) or {}).items():
+                        if isinstance(v, str) and (v[:1] in "^~*>" or v in ("latest", "") or v.startswith(("git", "http"))):
+                            loose.append(f"{k}@{v}")
+            except Exception:
+                pass
+        if loose:
+            self.add(WARN, "unpinned", f"설치할 패키지 {len(loose)}개의 버전이 고정되지 않음(나중에 바뀐 버전이 깔릴 수 있음)", rel, 0, ", ".join(loose[:3]))
 
     # ── 폴더 전체 ──
     def run(self):
@@ -340,11 +439,31 @@ def verdict(sc):
     return high, warn
 
 
-def report(sc, target, as_json=False):
+def diff_against(sc, name):
+    """예전에 승인한 지문과 비교 → (바뀐·새 파일 집합, 지워진 파일, 안 바뀐 개수). 기준이 없으면 None"""
+    old = load_manifest(name)
+    if not old:
+        return None
+    oldf = old.get("files", {})
+    changed = {r for r, h in sc.hashes.items() if oldf.get(r) != h}
+    removed = sorted(set(oldf) - set(sc.hashes))
+    same = len(sc.hashes) - len(changed)
+    sc.all_counts = dict(sc.counts)   # 위험 등급·권한 지도는 바뀐 파일만이 아니라 전체 기준
+    # 안 바뀐 파일의 신호는 이미 승인한 것이므로 이번 판정에서 제외 → 바뀐 파일만 다시 봄
+    sc.findings = [f for f in sc.findings if f["file"] in changed]
+    sc.counts = {k: c for k, c in sc.counts.items() if k[0] in changed}
+    return {"changed": sorted(changed), "removed": removed, "same": same, "approved_tree": old.get("tree", "")[:12]}
+
+
+def report(sc, target, as_json=False, diff=None):
     high, warn = verdict(sc)
     code = 2 if high else (1 if warn else 0)
+    tier, tier_why, tier_do = risk_tier(sc)
+    caps = capabilities(sc)
+    tree = tree_hash(sc.hashes)
     if as_json:
         print(json.dumps({"target": target, "verdict": ["pass", "review", "block"][code], "files": sc.files,
+                          "tier": tier, "capabilities": caps, "tree": tree, "diff": diff,
                           "high": high, "warn": warn, "findings": sc.findings,
                           "skipped": sc.skipped, "domains": sc.domains}, ensure_ascii=False, indent=2))
         return code
@@ -352,12 +471,33 @@ def report(sc, target, as_json=False):
     print(f"## 🛡️ 보안 검사 결과 — {icon}\n")
     print("| 항목 | 값 |\n|---|---|")
     print(f"| 검사 대상 | `{target}` |")
-    print(f"| 읽은 파일 | {sc.files}개 |")
+    print(f"| 읽은 파일 | {sc.files}개 (스크립트 {len(sc.scripts)}개) |")
+    print(f"| 🧮 위험 등급 | **{tier}등급** — {tier_why} |")
+    print(f"| 🔍 권장 검토 깊이 | {tier_do} |")
     print(f"| 🔴 위험 신호 | {high}건 |")
     print(f"| 🟡 확인할 신호 | {warn}건 |")
+    print(f"| 🔏 파일 지문 | `{tree[:12]}` (SHA-256 · 검토한 것과 설치한 것이 같은지 확인용) |")
     if sc.skipped:
         print(f"| 검사하지 못한 것 | {len(sc.skipped)}개 (아래 표) |")
     print()
+    print("**🔐 이 에셋이 할 수 있는 일 (권한 지도)** — 설명에 없는 능력이 있으면 의심하세요\n")
+    if caps:
+        print("- " + " · ".join(caps))
+    elif sc.scripts:
+        print("- 스크립트가 있지만 알려진 위험 능력(통신·삭제·설치 등)은 발견되지 않음 — 그래도 스크립트가 설명대로만 동작하는지 읽어 보세요")
+    else:
+        print("- 없음 (읽기만 하는 문서) — 설명 글 외에 하는 일이 확인되지 않음")
+    print()
+    if diff is not None:
+        print("**🔁 변경분 비교** (예전에 승인한 지문 `%s` 기준 — 안 바뀐 %d개 파일은 이미 승인했으므로 다시 보지 않음)\n" % (diff["approved_tree"], diff["same"]))
+        if not diff["changed"] and not diff["removed"]:
+            print("- 승인했던 것과 **완전히 같습니다.** 추가 검토가 필요 없습니다.\n")
+        else:
+            for r in diff["changed"][:30]:
+                print(f"- ✏️ 바뀌거나 새로 생김: `{r}`")
+            for r in diff["removed"][:30]:
+                print(f"- ➖ 사라짐: `{r}`")
+            print()
     for note in sc.notes:
         print(f"> ⚠️ {note}")
     if sc.findings:
@@ -387,41 +527,95 @@ def report(sc, target, as_json=False):
         print(", ".join(f"`{h}`×{c}" for h, c in outside[:20]) + (" …" if len(outside) > 20 else ""))
         print()
     print("**다음 단계**")
-    if code == 0:
-        print("- 자동 검사에서 위험 신호가 없습니다. AI가 내용을 직접 한 번 더 읽은 뒤(2차 확인) 가져옵니다.")
-    elif code == 1:
-        print("- 🟡는 정상적인 기능일 수도 있습니다. AI가 각 항목을 원본에서 직접 읽고 '정상/의심'으로 나눠 알려 드립니다.")
-        print("- 의심스러운 것이 하나라도 있으면 사용자에게 보여 주고, 승인(y)을 받은 뒤에만 가져옵니다.")
-    else:
+    if code == 2:
         print("- 🔴가 있어 **가져오지 않습니다.** 위 표를 보고 사용자가 직접 판단하세요.")
         print("- 정말 필요하면 AI가 각 🔴를 설명한 뒤, 사용자가 **그 내용을 알고 직접 승인**한 경우에만 진행합니다.")
+    elif tier == "A" and code == 0:
+        print("- A등급이고 신호가 없어 추가 검토 없이 가져올 수 있습니다. (설명 글 속 지시가 이 툴킷 규칙과 충돌하는지만 AI가 훑어봅니다)")
+    else:
+        print(f"- {tier}등급 권장 깊이대로 AI가 검토합니다: {tier_do}")
+        print("- 의심스러운 것이 하나라도 있으면 사용자에게 보여 주고, 승인(y)을 받은 뒤에만 가져옵니다.")
     return code
 
 
-def record(name, result, memo):
-    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+def record(name, result, memo, of=None):
+    root = toolkit_root()
     path = os.path.join(root, "_reports", "scan-log.md")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if not os.path.exists(path):
         with open(path, "w", encoding="utf-8") as f:
             f.write("# 🛡️ 에셋 보안 검사 기록\n\n"
-                    "에셋을 가져오기 전에 한 보안 검사(`scan.py`)와 결정을 남기는 기록장입니다. (자동으로 한 줄씩 추가됨)\n\n"
-                    "| 날짜 | 에셋 | 결정 | 메모 |\n|---|---|---|---|\n")
+                    "에셋을 가져오기 전에 한 보안 검사(`scan.py`)와 결정을 남기는 기록장입니다. (자동으로 한 줄씩 추가됨)\n"
+                    "'지문'은 검토한 파일들의 SHA-256 요약입니다. 나중에 같은 지문이면 검토한 것과 똑같다는 뜻입니다.\n\n"
+                    "| 날짜 | 에셋 | 결정 | 지문 | 메모 |\n|---|---|---|---|---|\n")
+    fp = "-"
+    if of:
+        sc, tmp = do_scan(os.path.abspath(of))
+        try:
+            tree = tree_hash(sc.hashes)
+            mp = manifest_path(name)
+            os.makedirs(os.path.dirname(mp), exist_ok=True)
+            with open(mp, "w", encoding="utf-8") as f:
+                json.dump({"name": name, "date": datetime.date.today().isoformat(), "tree": tree,
+                           "files": sc.hashes}, f, ensure_ascii=False, indent=1, sort_keys=True)
+            fp = tree[:12]
+            print(f"🔏 지문 저장: _reports/scan-manifests/{os.path.basename(mp)} ({len(sc.hashes)}개 파일)")
+        finally:
+            if tmp:
+                shutil.rmtree(tmp, ignore_errors=True)
     memo = memo.replace("|", "/").replace("\n", " ")[:200]
     with open(path, "a", encoding="utf-8") as f:
-        f.write(f"| {datetime.date.today().isoformat()} | `{name}` | {result} | {memo} |\n")
+        f.write(f"| {datetime.date.today().isoformat()} | `{name}` | {result} | `{fp}` | {memo} |\n")
     print(f"📝 기록 추가: _reports/scan-log.md ({name} → {result})")
+
+
+def do_scan(target):
+    """경로(폴더·파일·zip)를 검사해 (Scan, 임시폴더 또는 None)을 돌려줌. 임시폴더는 부른 쪽이 지움"""
+    tmp = None
+    if os.path.isfile(target) and target.lower().endswith((".zip", ".skill")):
+        tmp = tempfile.mkdtemp(prefix="vit-scan-")
+        try:
+            bad = safe_unzip(target, tmp)
+        except Exception:
+            shutil.rmtree(tmp, ignore_errors=True)
+            raise
+        sc = Scan(tmp)
+        for name, why in bad:
+            sc.add(HIGH, "zip-escape", f"zip 안의 수상한 항목: {why}", name)
+        sc.run()
+    elif os.path.isfile(target):
+        sc = Scan(os.path.dirname(target))
+        sc.scan_file(target, os.path.basename(target))
+    else:
+        sc = Scan(target)
+        sc.run()
+    return sc, tmp
 
 
 def main():
     args = sys.argv[1:]
     if args and args[0] == "--record":
-        if len(args) < 3 or args[2] not in ("통과", "승인", "거부"):
-            print("사용법: scan.py --record <에셋 이름> <통과|승인|거부> \"메모\"")
+        rest = args[1:]
+        of = None
+        if "--of" in rest:
+            i = rest.index("--of")
+            of = rest[i + 1] if i + 1 < len(rest) else None
+            rest = rest[:i] + rest[i + 2:]
+        if len(rest) < 2 or rest[1] not in ("통과", "승인", "거부") or (of and not os.path.exists(of)):
+            print("사용법: scan.py --record <에셋 이름> <통과|승인|거부> \"메모\" [--of <검토한 경로>]")
             sys.exit(3)
-        record(args[1], args[2], args[3] if len(args) > 3 else "")
+        try:
+            record(rest[0], rest[1], rest[2] if len(rest) > 2 else "", of)
+        except (zipfile.BadZipFile, ValueError) as e:
+            print(f"❌ 지문을 만들 수 없습니다: {e}")
+            sys.exit(3)
         return
     as_json = "--json" in args
+    diff_name = None
+    if "--diff" in args:
+        i = args.index("--diff")
+        diff_name = args[i + 1] if i + 1 < len(args) else None
+        args = args[:i] + args[i + 2:]
     paths = [a for a in args if not a.startswith("--")]
     if len(paths) != 1:
         print(__doc__)
@@ -432,20 +626,13 @@ def main():
         sys.exit(3)
     tmp = None
     try:
-        if os.path.isfile(target) and target.lower().endswith((".zip", ".skill")):
-            tmp = tempfile.mkdtemp(prefix="vit-scan-")
-            bad = safe_unzip(target, tmp)
-            sc = Scan(tmp)
-            for name, why in bad:
-                sc.add(HIGH, "zip-escape", f"zip 안의 수상한 항목: {why}", name)
-            sc.run()
-        elif os.path.isfile(target):
-            sc = Scan(os.path.dirname(target))
-            sc.scan_file(target, os.path.basename(target))
-        else:
-            sc = Scan(target)
-            sc.run()
-        code = report(sc, os.path.basename(target.rstrip("/")) or target, as_json)
+        sc, tmp = do_scan(target)
+        diff = None
+        if diff_name:
+            diff = diff_against(sc, diff_name)
+            if diff is None:
+                sc.notes.append(f"'{diff_name}'의 예전 지문 기록이 없어 전체를 검사했습니다.")
+        code = report(sc, os.path.basename(target.rstrip("/")) or target, as_json, diff)
     except (zipfile.BadZipFile, ValueError) as e:
         print(f"❌ 열 수 없거나 위험한 압축 파일입니다: {e}")
         code = 2
