@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 claude-ai/*.old
 _inbox/_done/
+_reports/upload-manifest.json
