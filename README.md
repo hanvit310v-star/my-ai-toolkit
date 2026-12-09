@@ -64,6 +64,7 @@ Claude Code에서 `/vit`를 치면 **내 스킬만** 모아서 보여요. (`/vit
 |---|---|
 | 🟢 **A.** AI가 띄우는 **저장 카드**에서 **저장** 한 번 (자동 안내 · 추천) — 카드가 안 뜨면 `claude-ai/`의 zip을 *사용자 지정 → 스킬*에 업로드 | Claude + Claude Code |
 | 🔵 **B.** Claude Code에서 `/plugin marketplace add hanvit310v-star/my-ai-toolkit` → `/plugin install my-ai-toolkit@my-ai-toolkit` | Claude Code만 |
+| 🟠 **E.** Claude **Code 탭**에서 `MY-AI-TOOLKIT` 폴더를 열기만 하면 끝 (계정 등록·설치 없이 `/vit-…` 즉시 사용, 새 계정·새 기기 모두 · 추천) — 단 계정 등록(A)과 같이 하면 짧은 이름과 `/vit-x:vit-x`가 함께 보임 | Code 탭 |
 | 🟣 **D.** 새 컴퓨터 터미널에서 `bash install.sh` 한 줄 (폴더 내려받기 + `vit-` 스킬 등록 + 스킬이 아닌 에셋 설치까지) — 먼저 `bash install.sh --dry-run`으로 미리보기 가능 | Claude Code만 (그 컴퓨터) |
 
 ---
