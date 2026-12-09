@@ -8,7 +8,8 @@ metadata:
   example: "(스킬·파일을 그냥 주기만 하면 자동)"
   needs: "MY-AI-TOOLKIT 폴더 (없으면 깃허브에서 받아옴), python3"
   origin: "직접 만듦"
-  version: "1.0"
+  auto: "true"
+  version: "1.1"
 ---
 
 <!-- VIT-FAILSAFE:START -->
@@ -115,17 +116,32 @@ python3 <툴킷>/skills/vit-kit-asset-sync/scripts/build.py <툴킷 폴더>
 - 빌드가 끝나면 점검도 돌립니다: `python3 <툴킷>/skills/vit-kit-skills-check/scripts/doctor.py <툴킷 폴더>` → 🔴가 있으면 고치고, 🟡는 보고에 포함합니다.
 - 그다음 `MY-AI-TOOLKIT.md`의 **변경 기록** 표에 한 줄 추가합니다.
 
-## ☁️ 6단계: 반영 (가능한 건 전부 AI가)
+## ☁️ 6단계: 반영 — **깃허브 업로드는 필수, 자동** (사용자에게 묻지 않음)
+
+빌드가 통과하면 **항상 바로 깃허브에 올립니다.** 이 단계를 건너뛰고 끝내지 않습니다.
+
+**① 깃허브 (순서대로 시도)**
+1. **명령을 실행할 수 있는 환경**(Claude Code, 연결된 컴퓨터의 명령창): 
+   ```bash
+   bash <툴킷>/skills/vit-kit-asset-sync/scripts/push.sh <툴킷 폴더> "무엇을 바꿨는지 한 줄"
+   ```
+   처음 한 번은 폴더를 깃허브 저장소와 자동으로 연결하고, 다음부터는 바뀐 파일만 올립니다.
+2. 1이 안 되면(깃허브 로그인이 없는 작업 공간 등) **브라우저**로 `https://github.com/hanvit310v-star/my-ai-toolkit/upload/main/<폴더 경로>`를 열어, 바뀐 파일을 **폴더별로** 올리고 커밋합니다. 지워진 파일은 `…/delete/main/<파일 경로>`로 지웁니다.
+3. 둘 다 안 되면 `🚨 스킬 작동 알림`으로 알리고, 해결 방법(예: Claude Code에서 `gh auth login` 한 번)을 안내합니다.
+- 커밋 메시지는 한국어 한 줄: 예) `vit-design-palette-make 추가 (원래 palette-gen)`
+
+**② 그 밖의 반영**
 
 | 어디에 | 방법 |
 |---|---|
 | **툴킷 폴더** | 위 단계에서 이미 반영됨 |
-| **깃허브** | 폴더가 git 저장소면 `git add -A && git commit -m "…" && git push`. 아니면 브라우저로 저장소의 업로드 화면을 열어 바뀐 파일을 폴더별로 올림 |
 | **Claude Code** | 플러그인으로 설치했으면 `/plugin marketplace update my-ai-toolkit`. 아니면 새 스킬 폴더를 `~/.claude/skills/`에 복사 |
 | **Claude (웹·앱)** | 스킬 저장 카드 기능이 있으면 새 스킬·바뀐 스킬(**목록이 바뀌었으니 `vit-all-skills-guide`도 항상**)을 카드로 띄움 → 사용자는 **저장** 한 번만 누름. 카드는 SKILL.md 한 파일만 담으므로, 스크립트가 필요한 스킬도 SKILL.md에서 **툴킷 폴더의 스크립트 경로**를 쓰게 만들어 카드로 등록 가능하게 함. 카드가 없으면 `claude-ai/`의 zip을 보내 주고 *사용자 지정 → 스킬 → 업로드* 안내 |
 
 > ⚠️ Claude(웹·앱)의 설정 화면은 AI가 직접 열 수 없게 막혀 있습니다. 그래서 **저장 카드 클릭 한 번**이 사용자가 하는 유일한 일입니다. 그 외에는 사용자에게 아무것도 시키지 않습니다.
 > 이름이 바뀐 스킬이 있으면, 옛 이름 스킬을 설정에서 꺼 달라고 한 줄로 알립니다 (중복 방지).
+
+**🔁 등록본 최신 확인 (매번)**: 반영이 끝나면 지금 대화에 켜져 있는 `vit-` 스킬의 설명을 툴킷의 설명과 비교합니다. 다르면 옛 버전이 등록되어 있는 것이므로, 그 스킬도 **최신 SKILL.md 전체로 교체하는 업데이트 카드**를 함께 띄웁니다. (카드는 한 번에 3개까지 — 넘으면 나머지는 다음 답변에서 이어서 띄움)
 
 ## 🔁 업데이트 요청일 때
 1. 모든 스킬의 `metadata.source`에서 최신 버전을 확인합니다. (npm 패키지는 `npm view 이름 version`, 깃허브는 `git ls-remote 주소 HEAD`)
@@ -139,6 +155,6 @@ python3 <툴킷>/skills/vit-kit-asset-sync/scripts/build.py <툴킷 폴더>
 |---|---|---|---|
 | find-skills | `/vit-kit-skills-find` | 🧰 툴킷 | ✅ 추가 |
 
-- ☁️ 깃허브: 반영 완료
+- ☁️ 깃허브: ✅ 자동 업로드 완료 (커밋 `abc1234`)
 - 🙋 남은 일: 위 저장 카드에서 **저장**만 눌러 주세요
 ```
