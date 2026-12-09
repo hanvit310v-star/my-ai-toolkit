@@ -1,18 +1,18 @@
 {
-  "doc_version": "3.9",
+  "doc_version": "4.3",
   "skills": {
-    "vit-all-skills-guide": "61d031a8de79",
-    "vit-design-video-make": "37c7e903a939",
-    "vit-design-website-make": "55edd3c05ba2",
-    "vit-dev-gsd-guide": "c4d3dc0a5985",
-    "vit-dev-mcp-make": "114aaf13fef5",
-    "vit-dev-sound-make": "973ff3796c95",
-    "vit-kit-asset-sync": "7c8a25f54f40",
-    "vit-kit-skills-check": "2d4065716c9e",
-    "vit-kit-skills-find": "a81bb5350957",
-    "vit-web-browser-auto": "2e7be6b8d510",
-    "vit-web-sns-find": "868051c096b5",
-    "vit-web-video-check": "9715de371ac1",
-    "vit-web-video-convert": "e64df8e540a2"
+    "vit-all-skills-guide": "2fb268935fb1",
+    "vit-design-video-make": "15a26e78e0da",
+    "vit-design-website-make": "e64c78c01f60",
+    "vit-dev-gsd-guide": "e40d32b5f14e",
+    "vit-dev-mcp-make": "3e6de2604855",
+    "vit-dev-sound-make": "07180161bebb",
+    "vit-kit-asset-sync": "ab563119fb54",
+    "vit-kit-skills-check": "182f1e0fe7e9",
+    "vit-kit-skills-find": "bd657e8989cc",
+    "vit-web-browser-auto": "207fe3247a91",
+    "vit-web-sns-find": "66df25e3ccc8",
+    "vit-web-video-check": "eb285ef1f90b",
+    "vit-web-video-convert": "3dbe0f53dda3"
   }
 }
