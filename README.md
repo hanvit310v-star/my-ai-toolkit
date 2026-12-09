@@ -1,49 +1,58 @@
 # 🧰 MY AI TOOLKIT
 
-내가 쓰는 AI 스킬·플러그인·파일을 **폴더 하나에 모아 두고, Claude와 Claude Code 어디서든 바로 적용되게** 만든 도구 모음입니다.
+> **이 저장소의 모든 에셋은 `vit-`로 시작하는 스킬입니다.**
+> 내가 모은 스킬·플러그인·파일을 `vit-` 스킬로 통일해서, **Claude와 Claude Code 어디서든 같은 이름으로** 씁니다.
+> 새로 넣는 에셋도 AI가 자동으로 `vit-` 이름을 붙여 줍니다.
 
 ---
 
-## 🚀 쓰는 방법 (하나만 고르세요)
+## ⭐ 이름 규칙: `vit-분류-대상-동작`
 
-### 🟢 A. Claude에 올리기 — Claude + Claude Code 둘 다 적용 (추천)
-1. `claude-ai` 폴더의 zip 파일을 내려받습니다.
-2. Claude에서 **사용자 지정(Customize) → 스킬(Skills)** → **업로드**로 zip을 올립니다. (zip마다 반복)
-3. 같은 계정으로 로그인한 **Claude Code에도 자동으로 적용**됩니다.
-
-### 🔵 B. Claude Code에만 플러그인으로 설치
-Claude Code 대화창에 입력:
 ```
-/plugin marketplace add hanvit310v-star/my-ai-toolkit
-/plugin install my-ai-toolkit@my-ai-toolkit
+vit-web-browser-auto     →  vit(내 표시) · web(분류) · browser(대상) · auto(동작)
 ```
-> 비공개 저장소라 컴퓨터에 깃허브 로그인(`gh auth login`)이 되어 있어야 합니다.
 
-### 🟡 C. 설치 없이 이번 대화에서만
-폴더를 연결하거나 zip으로 첨부한 뒤 `MY-AI-TOOLKIT 불러와줘`라고 보내기
+| 분류 | 🎨 `design` | 🌐 `web` | 📄 `doc` | 📊 `data` | 💻 `dev` | ⚡ `work` | 🧰 `kit` |
+|---|---|---|---|---|---|---|---|
+| 뜻 | 디자인 | 웹·브라우저 | 문서·글쓰기 | 데이터 | 개발 | 업무 자동화 | 툴킷 관리 |
 
-> ⚠️ A와 B를 둘 다 하면 Claude Code에 같은 스킬이 두 번 보입니다.
-
-### 🔄 최신 버전으로 업데이트
-폴더를 주고 `MY-AI-TOOLKIT의 항목을 모두 최신 버전으로 업데이트해줘` → 바뀐 폴더를 깃허브에 올리기 → (A 방식이면) 새 zip을 다시 업로드
+Claude Code에서 `/vit`를 치면 **내 스킬만** 모아서 보여요. (`/vit-web` → 웹 스킬만)
 
 ---
 
-## 📂 폴더 구조
+## 💬 쓰는 법 — 짧게 말하면 끝
 
-| 위치 | 내용 |
+| 하고 싶은 일 | 이렇게 말하세요 |
 |---|---|
-| `MY-AI-TOOLKIT.md` | 목차 + AI 실행 지시서 (버전, 설명, 업데이트 방법) |
-| `skills/` | 스킬 원본 파일 |
-| `claude-ai/` | Claude(웹·앱) 업로드용 zip |
-| `files/` | 내 참고 파일 (디자인 가이드, 프롬프트 등) |
-| `.claude-plugin/` | Claude Code가 이 저장소를 플러그인으로 인식하게 하는 설정 |
+| 뭐가 있는지 보기 | `내 스킬 뭐 있어?` |
+| 새로 받은 것 넣기 | (파일·주소를 주면서) `이거 넣어줘` |
+| 받아 둔 것 한꺼번에 | `_inbox`에 넣고 `정리해줘` |
+| 최신 버전으로 | `툴킷 업데이트해줘` |
+
+이름 짓기, zip 만들기, 목록 정리, 깃허브 반영은 **AI가 알아서** 합니다.
 
 ---
 
-## 📋 들어 있는 도구
+## 📥 처음 한 번 등록 (하나만)
 
-| 이름 | 설명 |
+| 방법 | 적용되는 곳 |
 |---|---|
-| agent-browser | AI가 웹 브라우저를 직접 열고 클릭·입력·캡처하게 해주는 도구 (처음 쓸 때 프로그램 설치 필요) |
-| find-skills | "이런 거 하는 스킬 있어?"라고 물으면 쓸 만한 스킬을 찾아 추천·설치해주는 스킬 |
+| 🟢 **A.** `claude-ai/`의 zip을 Claude *사용자 지정 → 스킬*에 업로드 (또는 AI가 띄우는 저장 카드) | Claude + Claude Code |
+| 🔵 **B.** Claude Code에서 `/plugin marketplace add hanvit310v-star/my-ai-toolkit` → `/plugin install my-ai-toolkit@my-ai-toolkit` | Claude Code만 |
+
+---
+
+## 📋 들어 있는 스킬 <!-- COUNT:START -->4개 (마지막 빌드 2026-12-09)<!-- COUNT:END -->
+
+<!-- CATALOG:START -->
+| 분류 | 스킬 이름 (부르는 법) | 하는 일 | 이렇게 말해 보세요 | 원래 이름 | 버전 |
+|---|---|---|---|---|---|
+| 🌐 웹·브라우저 | `/vit-web-browser-auto` | 브라우저 자동 조작 | 이 사이트 열어서 로그인 버튼 눌러보고 스크린샷 찍어줘 | agent-browser | 0.45.0 |
+| 🧰 툴킷 관리 | `/vit-kit-asset-sync` | 툴킷 자동 관리 | 이거 툴킷에 넣어줘 | 직접 만듦 | 1.0 |
+| 🧰 툴킷 관리 | `/vit-kit-skills-find` | 스킬 찾아 추천 | 피그마 관련 스킬 있어? | find-skills | b8bd983 |
+| 🧰 툴킷 관리 | `/vit-kit-skills-guide` | 내 스킬 안내 | 내 스킬 뭐 있어? | 직접 만듦 | 1.0 |
+<!-- CATALOG:END -->
+
+---
+
+📖 자세한 규칙과 AI 지시는 [`MY-AI-TOOLKIT.md`](MY-AI-TOOLKIT.md)에 있습니다.
