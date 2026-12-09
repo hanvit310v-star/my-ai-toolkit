@@ -13,6 +13,9 @@
       "strict": false,
       "skills": [
         "./skills/vit-all-skills-guide",
+        "./skills/vit-design-website-make",
+        "./skills/vit-dev-gsd-guide",
+        "./skills/vit-dev-mcp-make",
         "./skills/vit-kit-asset-sync",
         "./skills/vit-kit-skills-check",
         "./skills/vit-kit-skills-find",
