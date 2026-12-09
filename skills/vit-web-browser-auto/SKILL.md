@@ -1,6 +1,6 @@
 ---
 name: vit-web-browser-auto
-description: "🌐 웹사이트 열고 클릭·입력·캡처"
+description: "🌐 웹사이트 열고 클릭·입력·캡처 (agent-browser)"
 metadata:
   ko-name: "브라우저 자동 조작"
   category: "web"
