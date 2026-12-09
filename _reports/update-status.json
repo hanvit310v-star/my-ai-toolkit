@@ -1,0 +1,40 @@
+{
+  "checked_at": "2026-12-09T13:24:53+00:00",
+  "skills": {
+    "vit-design-website-make": {
+      "origin": "taste-skill",
+      "current": "952435f",
+      "latest": "952435f",
+      "update": false,
+      "note": ""
+    },
+    "vit-dev-gsd-guide": {
+      "origin": "get-shit-done",
+      "current": "bdcaab2 (보관본)",
+      "latest": null,
+      "update": null,
+      "note": "보관된 원본이라 자동 확인 안 함"
+    },
+    "vit-dev-mcp-make": {
+      "origin": "mcp-builder",
+      "current": "c82f95b",
+      "latest": "c82f95b",
+      "update": false,
+      "note": ""
+    },
+    "vit-kit-skills-find": {
+      "origin": "find-skills",
+      "current": "b8bd983",
+      "latest": "b8bd983",
+      "update": false,
+      "note": ""
+    },
+    "vit-web-browser-auto": {
+      "origin": "agent-browser",
+      "current": "0.45.0",
+      "latest": "0.45.0",
+      "update": false,
+      "note": ""
+    }
+  }
+}
