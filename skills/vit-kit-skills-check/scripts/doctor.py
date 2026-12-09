@@ -27,7 +27,7 @@ import subprocess
 import sys
 
 NAME_RE = re.compile(r"^vit-[a-z0-9]+(-[a-z0-9]+){2,}$")
-CATEGORIES = {"design", "web", "doc", "data", "dev", "work", "kit"}
+CATEGORIES = {"all", "design", "web", "doc", "data", "dev", "work", "kit"}
 FS_START = "<!-- VIT-FAILSAFE:START -->"
 REF_RE = re.compile(r"(?<![\w/.-])((?:references|scripts|assets|templates)/[\w./-]+\.\w+)")
 
@@ -101,8 +101,11 @@ def check_skill(sdir):
         problems.append("폴더 이름과 name이 다름")
     if not NAME_RE.match(data.get("name", "")) or data.get("name", "-").split("-")[1] not in CATEGORIES:
         problems.append("vit-분류-대상-동작 규칙 위반")
-    if len(data.get("description", "")) > 25:
-        problems.append(f"설명이 {len(data.get('description',''))}자로 김 (20자 안팎 규칙)")
+    desc = data.get("description", "")
+    origin = meta.get("origin", "")
+    core = desc[: -len(f" ({origin})")] if origin and desc.endswith(f" ({origin})") else desc
+    if len(core) > 25:
+        problems.append(f"설명이 {len(core)}자로 김 (20자 안팎 규칙, 원래 이름 표기 제외)")
     if not data.get("description"):
         problems.append("설명이 비어 있어 자동으로 켜지지 않음")
     if problems:
