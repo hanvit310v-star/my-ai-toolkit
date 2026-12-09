@@ -12,8 +12,10 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/agent-browser",
-        "./skills/find-skills"
+        "./skills/vit-kit-asset-sync",
+        "./skills/vit-kit-skills-find",
+        "./skills/vit-kit-skills-guide",
+        "./skills/vit-web-browser-auto"
       ],
       "category": "productivity"
     }
