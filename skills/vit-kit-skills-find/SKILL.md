@@ -1,8 +1,8 @@
 ---
 name: vit-kit-skills-find
-description: "🧰 필요한 스킬 찾아서 추천"
+description: "🧰 필요한 스킬 찾아서 추천 (find-skills)"
 metadata:
-  ko-name: "스킬 찾아 추천"
+  ko-name: "새 스킬 찾아 추천 (인터넷 검색)"
   category: "kit"
   example: "피그마 관련 스킬 있어?"
   needs: "검색할 때만 Node.js (npx)"
@@ -32,7 +32,7 @@ metadata:
 <!-- VIT-FAILSAFE:END -->
 
 > 🧰 **MY-AI-TOOLKIT 메모** — 원래 이름은 `find-skills`입니다.
-> 사용자가 찾은 스킬을 **설치·추가하겠다고 하면**, 아래의 `npx skills add` 대신 **`vit-kit-asset-sync` 스킬의 절차**로
+> 사용자가 찾은 스킬을 **설치·추가하겠다고 하면**, 아래의 `npx skills add` 대신 **`vit-kit-asset-sync` 스킬의 절차를 자동으로 이어서**
 > MY-AI-TOOLKIT에 `vit-` 이름으로 넣습니다. (그래야 Claude와 Claude Code 양쪽에서 같은 이름으로 쓸 수 있음)
 > 추천 결과는 한국어로, 표 형식으로 보여줍니다.
 
