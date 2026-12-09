@@ -1,8 +1,8 @@
 ---
 name: vit-kit-skills-check
-description: "🧰 안 되는 스킬 점검·해결법"
+description: "🧰 스킬이 안 되는 것 같을 때"
 metadata:
-  ko-name: "스킬 작동 점검"
+  ko-name: "스킬이 안 되거나, 잘 켜져 있는지 확인하고 싶을 때"
   category: "kit"
   example: "스킬 점검해줘"
   needs: "python3 (점검 스크립트), 툴킷 폴더가 있으면 더 자세히 점검"
