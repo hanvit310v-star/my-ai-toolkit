@@ -5,7 +5,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 2.0 (폴더 방식) |
+| 문서 버전 | 2.1 (폴더 방식 · Claude + Claude Code 겸용) |
 | 마지막 수정일 | 2026-12-09 |
 | 등록된 항목 수 | 2개 |
 | 저장소 | https://github.com/hanvit310v-star/my-ai-toolkit (비공개) |
@@ -29,9 +29,12 @@
 MY-AI-TOOLKIT/
 ├─ MY-AI-TOOLKIT.md          ← 지금 이 파일 (목차 + AI 실행 지시서)
 ├─ README.md                 ← 깃허브 첫 화면 설명
-├─ skills/                   ← 스킬 실제 파일 (AI가 읽고 그대로 따라 함)
+├─ skills/                   ← 스킬 원본 파일 (AI가 읽고 그대로 따라 함)
 │   ├─ agent-browser/SKILL.md
 │   └─ find-skills/SKILL.md
+├─ claude-ai/                ← Claude(웹·앱)에 올리는 업로드용 zip (스킬 1개 = zip 1개)
+│   ├─ agent-browser.zip
+│   └─ find-skills.zip
 ├─ files/                    ← 내 참고 파일 (디자인 가이드, 프롬프트 등)
 └─ .claude-plugin/
     └─ marketplace.json      ← Claude Code가 이 폴더를 "플러그인"으로 인식하게 하는 설정
@@ -68,9 +71,12 @@ MY-AI-TOOLKIT/
 
 | 환경 | 이 폴더를 주는 방법 | 적용 범위 |
 |---|---|---|
-| **Claude Code** (내 컴퓨터) | 플러그인으로 설치 (아래 2장) | 🟢 **영구** — 한 번 설치하면 모든 대화에서 자동 적용 |
-| **Claude Code** (설치 없이) | 폴더 안에서 실행하거나 "이 폴더 불러와줘" | 🟡 이번 대화만 |
-| **claude.ai / 데스크톱 앱** | 폴더 연결(➕ → 폴더 추가) 또는 zip 첨부 | 🟡 이번 대화만 |
+| **Claude (웹·데스크톱·모바일)** | `claude-ai/*.zip`을 **사용자 지정(Customize) → 스킬**에 업로드 (2장 방법 A) | 🟢 **영구** — 같은 계정의 **Claude Code에도 자동 적용** |
+| **Claude Code** | 플러그인으로 설치 (2장 방법 B) | 🟢 **영구** — 이 컴퓨터의 Claude Code에만 적용 |
+| **어디서든 (설치 없이)** | 폴더 연결 또는 zip 첨부 후 "MY-AI-TOOLKIT 불러와줘" | 🟡 이번 대화만 |
+
+- **방법 A와 B는 하나만** 고릅니다. 둘 다 하면 Claude Code에 같은 스킬이 두 번 보입니다.
+- Claude(웹·앱)에서 `cli`가 필요한 스킬은 대화마다 새로 시작되는 작업 공간에 프로그램을 설치해서 씁니다. 대화가 바뀌면 다시 설치해야 하고, 작업 공간의 인터넷 제한 때문에 설치가 막힐 수 있습니다. 막히면 그 사실을 알리고 Claude Code에서 하도록 안내합니다.
 
 ### 1-4. 반드시 지킬 안전 규칙
 1. 프로그램 설치·업데이트·파일 삭제 전에는 무엇을 할지 보여주고 **사용자 확인**을 받습니다. (스킬을 읽고 적용하는 것은 확인 없이 합니다.)
@@ -83,16 +89,34 @@ MY-AI-TOOLKIT/
 1. 각 항목의 `최신 버전 확인 방법`으로 원본의 최신 버전을 확인합니다.
 2. `설치된 버전`과 다르면 바뀐 내용을 요약해 보여주고 확인을 받습니다. (`업데이트 정책`이 `pinned`면 건너뜁니다.)
 3. 원본의 스킬 파일로 `skills/<이름>/` 폴더 내용을 **교체**합니다.
-4. 이 md의 `설치된 버전`, `마지막 확인일`, [6장 변경 기록](#6-변경-기록)을 고칩니다.
-5. 결과를 표로 보고합니다: `항목 | 이전 버전 | 현재 버전 | 결과(✅/⏭️/❌)`
-6. 사용자가 원하면 바뀐 폴더를 깃허브 저장소에 올립니다.
+4. `claude-ai/<이름>.zip`을 [1-6 규칙](#1-6-claude웹앱용-zip-만드는-규칙)대로 **다시 만듭니다.**
+5. 이 md의 `설치된 버전`, `마지막 확인일`, [6장 변경 기록](#6-변경-기록)을 고칩니다.
+6. 결과를 표로 보고합니다: `항목 | 이전 버전 | 현재 버전 | 결과(✅/⏭️/❌)`
+7. 사용자가 원하면 바뀐 폴더를 깃허브 저장소에 올립니다.
+8. 마지막으로 알립니다: "Claude(웹·앱)에서는 **사용자 지정 → 스킬**에서 기존 스킬을 지우고 새 zip을 다시 올려야 반영됩니다. Claude Code 플러그인은 `/plugin marketplace update my-ai-toolkit`을 실행하세요."
+
+### 1-6. Claude(웹·앱)용 zip 만드는 규칙
+1. zip 안의 맨 위는 **스킬 폴더**여야 합니다: `<이름>.zip` → `<이름>/SKILL.md` (SKILL.md만 바로 넣으면 인식되지 않음)
+2. 스킬 폴더의 다른 파일(references, scripts 등)도 함께 넣습니다.
+3. SKILL.md 맨 위의 `description`은 **200자 이하**여야 합니다(Claude 웹·앱 제한). 원본이 길면 **zip 안의 사본만** 짧은 영어 요약으로 바꾸고, `skills/`의 원본은 그대로 둡니다.
+4. zip 안의 SKILL.md 맨 위에는 `name`과 `description`만 남깁니다. (`hidden`, `allowed-tools`처럼 Claude Code 전용 설정은 뺍니다.)
+5. description 안에 `: `(콜론+띄어쓰기)를 쓰지 않습니다. 설정 형식(YAML)이 깨집니다.
 
 ---
 
 ## 2. 사람이 쓰는 방법
 
-### 🟢 방법 A — Claude Code에 영구 설치 (가장 추천)
-Claude Code 대화창에 아래 두 줄을 입력합니다. 이후 모든 대화에서 스킬이 자동으로 적용됩니다.
+### 🟢 방법 A — Claude에 올리기 (Claude + Claude Code 둘 다 적용, 가장 추천)
+1. 깃허브 저장소의 `claude-ai` 폴더에서 zip 파일을 내려받습니다. (스킬마다 zip 1개)
+2. Claude(웹 또는 앱)에서 **사용자 지정(Customize) → 스킬(Skills)** 로 갑니다. (https://claude.ai/customize/skills)
+3. **업로드** 버튼을 누르고 zip을 올립니다. zip 개수만큼 반복합니다.
+4. 목록에 스킬이 나오고 스위치가 켜져 있으면 성공입니다.
+5. 같은 계정으로 로그인한 **Claude Code에서도 자동으로** 쓸 수 있습니다. (Claude Code에서 `/skills`를 입력하면 목록에서 확인할 수 있어요.)
+
+> 💡 설정 → 기능(Capabilities)에서 **코드 실행 및 파일 생성**이 켜져 있어야 스킬이 동작합니다.
+
+### 🔵 방법 B — Claude Code에만 플러그인으로 설치
+방법 A 대신 쓰는 방법입니다. Claude Code 대화창에 아래 두 줄을 입력합니다.
 ```
 /plugin marketplace add hanvit310v-star/my-ai-toolkit
 /plugin install my-ai-toolkit@my-ai-toolkit
@@ -101,7 +125,7 @@ Claude Code 대화창에 아래 두 줄을 입력합니다. 이후 모든 대화
 - 프로그램이 필요한 항목(agent-browser)은 처음 쓸 때 Claude가 설치를 물어봅니다.
 - 저장소를 업데이트한 뒤에는 `/plugin marketplace update my-ai-toolkit`으로 최신 상태를 받습니다.
 
-### 🟡 방법 B — 어떤 Claude든 이번 대화에서 바로 쓰기
+### 🟡 방법 C — 설치 없이 이번 대화에서만 쓰기
 1. `MY-AI-TOOLKIT` 폴더를 연결하거나, 폴더를 zip으로 압축해 첨부합니다.
 2. 이렇게 보냅니다: `MY-AI-TOOLKIT 불러와줘`
 
@@ -138,7 +162,7 @@ Claude Code 대화창에 아래 두 줄을 입력합니다. 이후 모든 대화
 |---|---|
 | 종류 | `skill` + `cli` |
 | 만든 곳 | Vercel (Vercel Labs) · 라이선스 Apache-2.0 |
-| 들어 있는 곳 | `skills/agent-browser/SKILL.md` |
+| 들어 있는 곳 | `skills/agent-browser/SKILL.md` · Claude 업로드용 `claude-ai/agent-browser.zip` |
 | 원본(source) | https://github.com/vercel-labs/agent-browser (스킬 파일: `skills/agent-browser/SKILL.md`) |
 | 설치된 버전 | **0.45.0** |
 | 마지막 확인일 | 2026-12-09 |
@@ -193,7 +217,7 @@ agent-browser doctor                # 업데이트 후 점검
 |---|---|
 | 종류 | `skill` |
 | 만든 곳 | Vercel (Vercel Labs) |
-| 들어 있는 곳 | `skills/find-skills/SKILL.md` |
+| 들어 있는 곳 | `skills/find-skills/SKILL.md` · Claude 업로드용 `claude-ai/find-skills.zip` |
 | 원본(source) | https://github.com/vercel-labs/skills/blob/main/skills/find-skills/SKILL.md |
 | 설치된 버전 | **b8bd983** (원본 저장소 커밋 번호 앞 7자리) |
 | 마지막 확인일 | 2026-12-09 |
@@ -228,8 +252,9 @@ git ls-remote https://github.com/vercel-labs/skills HEAD    # 앞 7자리를 설
 1. 원본에서 스킬 폴더 전체(SKILL.md + 함께 있는 파일)를 `skills/<이름>/`에 복사합니다.
    - 내 파일이면 `files/`에 넣습니다.
 2. `.claude-plugin/marketplace.json`의 `skills` 목록에 `"./skills/<이름>"`을 추가합니다. (`skill`만 해당)
-3. 이 md의 [3장 표](#3-항목-목록-한눈에-보기)에 한 줄, [4장](#4-항목-상세)에 아래 템플릿으로 상세를 추가합니다.
-4. [6장 변경 기록](#6-변경-기록)과 맨 위 `등록된 항목 수`를 고칩니다.
+3. [1-6 규칙](#1-6-claude웹앱용-zip-만드는-규칙)대로 `claude-ai/<이름>.zip`을 만듭니다. (`skill`만 해당)
+4. 이 md의 [3장 표](#3-항목-목록-한눈에-보기)에 한 줄, [4장](#4-항목-상세)에 아래 템플릿으로 상세를 추가합니다.
+5. [6장 변경 기록](#6-변경-기록)과 맨 위 `등록된 항목 수`를 고칩니다.
 
 **상세 템플릿**
 ````markdown
@@ -272,3 +297,4 @@ git ls-remote https://github.com/vercel-labs/skills HEAD    # 앞 7자리를 설
 | 2026-12-09 | 파일 생성. `agent-browser` 0.45.0 등록 |
 | 2026-12-09 | `find-skills` (b8bd983) 등록 |
 | 2026-12-09 | 문서 2.0: 폴더 방식으로 전환. 스킬 실제 파일을 `skills/`에 포함, Claude Code 플러그인으로 설치 가능하게 변경 |
+| 2026-12-09 | 문서 2.1: Claude(웹·앱) 업로드용 `claude-ai/` zip 추가. Claude와 Claude Code 둘 다 쓸 수 있게 변경 |
