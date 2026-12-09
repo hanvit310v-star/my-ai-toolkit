@@ -46,6 +46,9 @@ DESC_GOAL, DESC_MAX = 20, 25  # 설명: 평균 20자 이내, 최대 25자
 NAME_RE = re.compile(r"^vit-[a-z0-9]+(-[a-z0-9]+)+$")
 REQUIRED_META = ["ko-name", "category", "example"]
 GUIDE = "vit-all-skills-guide"
+NS_START, NS_END = "<!-- NOSKILL:START -->", "<!-- NOSKILL:END -->"          # files/ASSETS.md 안의 기록 표
+NSD_START, NSD_END = "<!-- NOSKILL-DATA:START -->", "<!-- NOSKILL-DATA:END -->"  # 안내 스킬 본문 안 자리
+NS_NONE = "_아직 없어요. 항상 지킬 규칙·지침 파일처럼 **넣기만 해도 저절로 적용되는 에셋**을 받으면(스킬로 만들지 않음) 여기에 나와요._"
 CAT_START, CAT_END = "<!-- CATALOG-DATA:START -->", "<!-- CATALOG-DATA:END -->"
 NO_ORIGIN = {"", "직접 만듦"}
 FS_START, FS_END = "<!-- VIT-FAILSAFE:START -->", "<!-- VIT-FAILSAFE:END -->"
@@ -161,6 +164,12 @@ def load_skills(root):
             err.append(f"description 은 분류 이모지 '{cat_emoji} ' 로 시작해야 함 (예: '{cat_emoji} 핵심 동작')")
         if re.search(r"[A-Za-z]{4,}", core):
             err.append("description 은 한국어로만 짧게 (영어 문장 금지)")
+        # '언제 쓰는지'로 쓰기: description 은 '~할 때'로 끝나야 함 (자동 실행 스킬은 예외)
+        if meta.get("auto") != "true" and not core.endswith("때"):
+            err.append("description 은 '언제 쓰는지'로 써야 함 — 끝이 '~할 때'여야 함 (예: '💻 긴 개발을 쪼개 시킬 때')")
+        ko = meta.get("ko-name", "")
+        if ko and not re.search(r"때( *\([^()]*\))?$", ko):
+            err.append("metadata.ko-name('이럴 때 써요' 칸)은 사용자가 겪는 상황으로 쓰고 끝을 '~할 때'로 맺을 것 (끝에 (설치 안내) 같은 괄호는 허용)")
         for k in REQUIRED_META:
             if not meta.get(k):
                 err.append(f"metadata.{k} 가 없음")
@@ -182,7 +191,7 @@ def catalog_table(skills, today):
         if not group:
             continue
         out += [f"#### {emo} {ko} ({len(group)})", "",
-                "| 부르는 법 | 하는 일 | 원래 이름 | 이렇게 말해 보세요 | 주의 |", "|---|---|---|---|---|"]
+                "| 부르는 법 | 이럴 때 써요 | 원래 이름 | 이렇게 말해 보세요 | 주의 |", "|---|---|---|---|---|"]
         for s in group:
             m = s["meta"]
             org = m.get("origin", "")
@@ -235,7 +244,7 @@ def catalog_md(skills, today):
 
 
 def table_md(skills):
-    rows = ["| 분류 | 스킬 이름 (부르는 법) | 하는 일 | 이렇게 말해 보세요 | 원래 이름 | 버전 |",
+    rows = ["| 분류 | 스킬 이름 (부르는 법) | 이럴 때 써요 | 이렇게 말해 보세요 | 원래 이름 | 버전 |",
             "|---|---|---|---|---|---|"]
     for cat, (emo, ko) in CATEGORIES.items():
         for s in [s for s in skills if s["meta"].get("category") == cat]:
@@ -244,6 +253,27 @@ def table_md(skills):
             rows.append(f"| {emo} {ko} | `/{s['name']}`{auto} | {m.get('ko-name','')} | {m.get('example','')} "
                         f"| {m.get('origin','직접 만듦')} | {m.get('version','-')} |")
     return "\n".join(rows)
+
+
+def noskill_rows(root):
+    """files/ASSETS.md 의 '스킬이 아닌 에셋' 기록 표에서 데이터 줄만 꺼낸다."""
+    path = os.path.join(root, "files", "ASSETS.md")
+    if not os.path.isfile(path):
+        return []
+    m = re.search(re.escape(NS_START) + r"(.*?)" + re.escape(NS_END), open(path, encoding="utf-8").read(), re.S)
+    rows = []
+    for line in (m.group(1) if m else "").splitlines():
+        line = line.strip()
+        if not line.startswith("|") or set(line.replace("|", "").strip()) <= set("-: ") or line.startswith("| 이름 "):
+            continue
+        rows.append(line)
+    return rows
+
+
+def noskill_table(rows):
+    if not rows:
+        return NS_NONE
+    return "\n".join(["| 이름 | 이럴 때 적용돼요 | 반영한 곳 | 원래 이름 |", "|---|---|---|---|"] + rows)
 
 
 def replace_block(path, start, end, content, inline=False):
@@ -393,6 +423,16 @@ def docs_sync_check(root, skills):
             if entry not in tree:
                 warns.append(f"폴더 구조(4번)에 '{entry}' 가 없음 → MY-AI-TOOLKIT.md 4번·README.md 를 고치세요")
 
+    # 1.5) files/ 안의 파일이 '스킬이 아닌 에셋' 기록장(files/ASSETS.md)에 적혀 있는지
+    fdir = os.path.join(root, "files")
+    if os.path.isdir(fdir):
+        ns_text = "\n".join(noskill_rows(root))
+        for f in sorted(os.listdir(fdir)):
+            if f in ("README.md", "ASSETS.md") or f.startswith("."):
+                continue
+            if f not in ns_text:
+                warns.append(f"files/{f} 가 '스킬이 아닌 에셋' 기록장(files/ASSETS.md)에 없음 → 한 줄 추가하세요")
+
     # 2) 문서 버전에 맞는 변경 기록 줄이 있는지
     mv = re.search(r"\|\s*문서 버전\s*\|\s*([0-9]+\.[0-9]+)", md)
     ver = mv.group(1) if mv else None
@@ -463,6 +503,13 @@ def main():
     if guide:
         inject_catalog(guide, catalog_table(skills, today))
         print("📋 안내 스킬 본문의 목록 표 갱신")
+        ns_rows = noskill_rows(root)
+        gpath = os.path.join(guide["dir"], "SKILL.md")
+        if replace_block(gpath, NSD_START, NSD_END, noskill_table(ns_rows)):
+            guide["body"] = parse_frontmatter(open(gpath, encoding="utf-8").read())[1]
+            print(f"🧭 안내 스킬 본문에 '스킬이 아닌 에셋' {len(ns_rows)}개 반영")
+        else:
+            print(f"⚠️  안내 스킬에 '스킬이 아닌 에셋' 자리({NSD_START})가 없음")
 
     # 2) Claude 업로드용 zip
     outdir = os.path.join(root, "claude-ai")
@@ -492,6 +539,7 @@ def main():
         ok2 = replace_block(os.path.join(root, fname), "<!-- COUNT:START -->", "<!-- COUNT:END -->",
                             f"{len(skills)}개 (마지막 빌드 {today})", inline=True)
         print(f"📝 {fname} 표 갱신" if ok else f"⚠️  {fname} 에 표 자리(CATALOG 표시)가 없음")
+        replace_block(os.path.join(root, fname), NS_START, NS_END, noskill_table(noskill_rows(root)))
 
     # 4.5) 받아 온 스킬의 원본 업데이트 확인 (인터넷이 안 돼도 빌드는 계속)
     print("\n🔔 원본 업데이트 확인")
