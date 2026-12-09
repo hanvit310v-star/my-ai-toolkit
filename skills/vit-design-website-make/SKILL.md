@@ -1,8 +1,8 @@
 ---
 name: vit-design-website-make
-description: "🎨 회사 웹사이트 디자인 제작 (taste-skill)"
+description: "🎨 웹사이트 디자인할 때 (taste-skill)"
 metadata:
-  ko-name: "회사·제품 웹사이트 디자인 제작"
+  ko-name: "회사·제품·카페 소개 웹사이트를 디자인하고 싶을 때"
   category: "design"
   example: "우리 카페 소개 웹사이트 만들어줘"
   needs: "Node.js 22 이상, 크롬·엣지·크로미움 중 하나, git (처음 한 번 원본 내려받기)"
