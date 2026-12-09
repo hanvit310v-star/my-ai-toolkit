@@ -12,10 +12,10 @@
       "source": "./",
       "strict": false,
       "skills": [
+        "./skills/vit-all-skills-guide",
         "./skills/vit-kit-asset-sync",
         "./skills/vit-kit-skills-check",
         "./skills/vit-kit-skills-find",
-        "./skills/vit-kit-skills-guide",
         "./skills/vit-web-browser-auto"
       ],
       "category": "productivity"
