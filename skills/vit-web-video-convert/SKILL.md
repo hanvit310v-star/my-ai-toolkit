@@ -1,8 +1,8 @@
 ---
 name: vit-web-video-convert
-description: "🌐 영상 링크로 영상·자막 받기 (yt-dlp)"
+description: "🌐 영상·소리를 내려받을 때 (yt-dlp)"
 metadata:
-  ko-name: "영상 링크로 영상·소리·자막 받기 (설치 안내)"
+  ko-name: "영상 링크에서 영상·mp3·자막 파일을 내려받고 싶을 때 (설치 안내)"
   category: "web"
   example: "이 유튜브 영상 소리만 mp3로 받아줘"
   needs: "yt-dlp (영상 합치기·변환에는 ffmpeg도 필요)"
