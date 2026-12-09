@@ -191,13 +191,13 @@ def catalog_table(skills, today):
         if not group:
             continue
         out += [f"#### {emo} {ko} ({len(group)})", "",
-                "| 부르는 법 | 이럴 때 써요 | 원래 이름 | 이렇게 말해 보세요 | 주의 |", "|---|---|---|---|---|"]
+                "| 부르는 법 | 이럴 때 써요 | 원래 이름 | 이렇게 말해 보세요 | 준비물 | 주의 |", "|---|---|---|---|---|---|"]
         for s in group:
             m = s["meta"]
             org = m.get("origin", "")
             org = f"*{org}*" if org not in NO_ORIGIN else "—"
             out.append(f"| `/{s['name']}` | {m.get('ko-name','')} | {org} | \"{m.get('example','')}\" "
-                       f"| {m.get('limits','') or '—'} |")
+                       f"| {m.get('needs','') or '—'} | {m.get('limits','') or '—'} |")
         out.append("")
     out += check_snippet(shown)
     return "\n".join(out).rstrip()
