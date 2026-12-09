@@ -30,6 +30,20 @@ metadata:
 > 4. 툴킷 폴더에 쓸 수 있으면 `_reports/issues.md` 에 `| 날짜 | /vit-dev-mcp-make | 상태 | 원인 |` 한 줄을 추가합니다.
 <!-- VIT-FAILSAFE:END -->
 
+<!-- VIT-UPDATE:START -->
+> 🔔 **원본 업데이트 알림 규칙** (MY-AI-TOOLKIT 공통 · 빌드 때 자동으로 들어감 — 직접 고치지 말 것)
+> 이 스킬로 **작업을 시작하기 전에** 원본이 새로워졌는지 조용히 한 번 확인합니다. (확인 때문에 작업을 막거나 늦추지 않습니다)
+> 1. 툴킷 폴더가 보이면 `_reports/update-status.json`에서 `vit-dev-mcp-make` 항목을 읽습니다. 파일이 3일보다 오래됐거나 항목이 없고 python3도 쓸 수 있으면 `python3 <툴킷>/skills/vit-kit-asset-sync/scripts/check_updates.py <툴킷> vit-dev-mcp-make` 을 실행합니다. (몇 초, 실패하면 무시)
+> 2. 툴킷 폴더가 안 보이거나 확인이 안 되면 **아무 말 없이** 넘어갑니다.
+> 3. `update`가 `true`이면 본 작업 **앞에** 아래 한 줄 표를 보여 주고, 이어서 사용자 요청을 평소처럼 처리합니다. 같은 대화에서 두 번 알리지 않습니다. `false`·`null`이면 아무 말도 하지 않습니다.
+>
+> | 🔔 원본 업데이트 | |
+> |---|---|
+> | 스킬 | `/vit-dev-mcp-make` (지금 버전 → 원본 최신 버전) |
+> | 바뀐 내용 | (`note` 한 줄) |
+> | 업데이트하려면 | **툴킷 업데이트해줘** 라고 말하면 됩니다 (말하기 전에는 바꾸지 않습니다) |
+<!-- VIT-UPDATE:END -->
+
 > 🧰 MY-AI-TOOLKIT 메모 — 원래 이름은 `mcp-builder` (Anthropic 공식 예제 스킬, Apache-2.0, 라이선스 전문은 `LICENSE.txt`). 아래 본문은 원본 그대로입니다.
 
 
