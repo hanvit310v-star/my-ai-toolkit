@@ -6,7 +6,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 3.2 (`vit-` 통일 · 작동 점검 · 짧은 설명) |
+| 문서 버전 | 3.3 (`vit-` 통일 · 작동 점검 · 짧은 설명 · 자동 관리) |
 | 등록된 스킬 | <!-- COUNT:START -->5개 (마지막 빌드 2026-12-09)<!-- COUNT:END --> |
 | 저장소 | https://github.com/hanvit310v-star/my-ai-toolkit (비공개) |
 
@@ -35,13 +35,15 @@ vit - 분류 - 대상 - 동작          예) vit-web-browser-auto
 | 자리 | 규칙 |
 |---|---|
 | ① 표시 | 항상 `vit-` |
-| ② 분류 | `design`🎨 디자인 · `web`🌐 웹·브라우저 · `doc`📄 문서·글쓰기 · `data`📊 데이터 · `dev`💻 개발 · `work`⚡ 업무 자동화 · `kit`🧰 툴킷 관리 |
+| ② 분류 | `all`📋 전체 안내 (안내 스킬 전용 — `/vit` 목록 맨 위) · `design`🎨 디자인 · `web`🌐 웹·브라우저 · `doc`📄 문서·글쓰기 · `data`📊 데이터 · `dev`💻 개발 · `work`⚡ 업무 자동화 · `kit`🧰 툴킷 관리 |
 | ③ 대상 | 다루는 것 (영어 명사 1~2개) |
 | ④ 동작 | `make` 만들기 · `check` 점검 · `fix` 고치기 · `find` 찾기 · `auto` 자동 조작 · `convert` 변환 · `guide` 안내 · `sync` 최신화 |
 
 - 영어 소문자·숫자·하이픈만 씁니다. (스킬 이름 규칙상 한글·이모지는 이름에 쓸 수 없음)
 - **설명(description)은 한국어로 평균 20자 이내(최대 25자)**, 분류 이모지로 시작합니다. `/` 목록에서 이름 옆에 보이는 글이라 한눈에 알아볼 수 있게 씁니다.
-  예) `vit-web-browser-auto` → `🌐 웹사이트 열고 클릭·입력·캡처`
+  예) `vit-web-browser-auto` → `🌐 웹사이트 열고 클릭·입력·캡처 (agent-browser)`
+- 받아 온 에셋은 설명 끝에 **`(원래 이름)`** 이 자동으로 붙습니다. (20자 계산에서 제외)
+  ※ `/` 목록의 설명은 글자 크기·색을 바꿀 수 없는 일반 글자라서, 괄호로 감싸 맨 끝에 두는 방식으로 보조 정보임을 표시합니다.
 - 받은 에셋의 **원래 이름**은 각 스킬의 `metadata.origin`과 아래 목록 표에 남깁니다. (업데이트할 때 원본을 찾는 열쇠)
 - 규칙을 어긴 스킬은 빌드 스크립트가 **통과시키지 않습니다.**
 
@@ -57,14 +59,14 @@ vit - 분류 - 대상 - 동작          예) vit-web-browser-auto
 3. 프로그램이 필요한 스킬(`metadata.needs`)은 **처음 쓸 때** 사용자 확인을 받고 설치합니다.
 4. 짧게 보고합니다: `✅ VIT TOOLKIT 불러오기 완료 — 스킬 N개 (/vit-… 목록)`
 
-### 1-2. 추가·정리·업데이트 → `vit-kit-asset-sync`가 전부 처리
-- 사용자가 에셋을 주거나 "넣어줘·추가·정리·업데이트" 같은 **짧은 말**만 해도 `skills/vit-kit-asset-sync/SKILL.md`의 절차를 따릅니다.
+### 1-2. 추가·정리·업데이트 → `vit-kit-asset-sync`가 **자동으로** 처리
+- 이 스킬은 사용자가 부르는 스킬이 아닙니다. 사용자가 스킬·플러그인·AI용 파일을 **주기만 해도**, 또는 "정리·업데이트" 같은 짧은 말만 해도 AI가 스스로 `skills/vit-kit-asset-sync/SKILL.md`의 절차를 따릅니다.
 - 이름 짓기(`vit-` 규칙), 변환, zip 만들기, 목록 갱신, 깃허브 반영까지 **사용자 손을 빌리지 않고** 처리합니다.
 - 기계적인 작업은 빌드 스크립트 한 줄로 합니다:
   `python3 skills/vit-kit-asset-sync/scripts/build.py .`
 
-### 1-3. 안내 요청 → `vit-kit-skills-guide`
-"내 스킬 뭐 있어?", "○○ 하려면 뭐 써?" 같은 질문은 `skills/vit-kit-skills-guide/SKILL.md`의 형식대로 답합니다.
+### 1-3. 안내 요청 → `vit-all-skills-guide` (목록 표가 SKILL.md 안에 들어 있음)
+"내 스킬 뭐 있어?", "○○ 하려면 뭐 써?" 같은 질문은 `skills/vit-all-skills-guide/SKILL.md`의 형식대로 답합니다.
 
 ### 1-4. 작동 실패 알림 → `vit-kit-skills-check`
 - 모든 `vit-` 스킬 본문 맨 위에는 **🚨 작동 실패 알림 규칙**이 빌드 때 자동으로 들어갑니다.
@@ -96,9 +98,9 @@ vit - 분류 - 대상 - 동작          예) vit-web-browser-auto
 
 | 하고 싶은 일 | 이렇게만 말하세요 |
 |---|---|
-| 🗂️ 뭐가 있는지 보기 | `내 스킬 뭐 있어?` |
+| 🗂️ 뭐가 있는지 보기 | `/vit-all-skills-guide` 또는 `내 스킬 뭐 있어?` |
 | 🎯 골라 달라기 | `발표자료 만들려면 뭐 써?` |
-| ➕ 새로 받은 것 넣기 | (파일이나 주소를 주면서) `이거 넣어줘` |
+| ➕ 새로 받은 것 넣기 | 파일이나 주소를 **그냥 주기만** 하면 AI가 알아서 정리 |
 | 🧹 받아 둔 것 한꺼번에 | `_inbox` 폴더에 던져 두고 `정리해줘` |
 | 🔄 최신 버전으로 | `툴킷 업데이트해줘` |
 | 🩺 안 될 때 | `스킬 점검해줘` 또는 `○○ 스킬이 안 돼` |
@@ -113,11 +115,11 @@ vit - 분류 - 대상 - 동작          예) vit-web-browser-auto
 <!-- CATALOG:START -->
 | 분류 | 스킬 이름 (부르는 법) | 하는 일 | 이렇게 말해 보세요 | 원래 이름 | 버전 |
 |---|---|---|---|---|---|
+| 📋 전체 안내 | `/vit-all-skills-guide` | 내 스킬 전체 안내 | 내 스킬 뭐 있어? | 직접 만듦 | 2.0 |
 | 🌐 웹·브라우저 | `/vit-web-browser-auto` | 브라우저 자동 조작 | 이 사이트 열어서 로그인 버튼 눌러보고 스크린샷 찍어줘 | agent-browser | 0.45.0 |
-| 🧰 툴킷 관리 | `/vit-kit-asset-sync` | 툴킷 자동 관리 | 이거 툴킷에 넣어줘 | 직접 만듦 | 1.0 |
+| 🧰 툴킷 관리 | `/vit-kit-asset-sync` | 툴킷 자동 관리 (부를 필요 없음) | (스킬·파일을 그냥 주기만 하면 자동) | 직접 만듦 | 1.0 |
 | 🧰 툴킷 관리 | `/vit-kit-skills-check` | 스킬 작동 점검 | 스킬 점검해줘 | 직접 만듦 | 1.0 |
-| 🧰 툴킷 관리 | `/vit-kit-skills-find` | 스킬 찾아 추천 | 피그마 관련 스킬 있어? | find-skills | b8bd983 |
-| 🧰 툴킷 관리 | `/vit-kit-skills-guide` | 내 스킬 안내 | 내 스킬 뭐 있어? | 직접 만듦 | 1.0 |
+| 🧰 툴킷 관리 | `/vit-kit-skills-find` | 새 스킬 찾아 추천 (인터넷 검색) | 피그마 관련 스킬 있어? | find-skills | b8bd983 |
 <!-- CATALOG:END -->
 
 ---
@@ -130,8 +132,8 @@ MY-AI-TOOLKIT/
 ├─ README.md               ← 깃허브 첫 화면 설명
 ├─ CLAUDE.md               ← Claude Code가 이 폴더를 열면 자동으로 읽는 안내
 ├─ skills/                 ← ⭐ 모든 에셋 (전부 vit- 스킬)
-│   ├─ vit-kit-skills-guide/  내 스킬 안내 (references/catalog.md 자동 생성)
-│   ├─ vit-kit-asset-sync/    툴킷 자동 관리 (scripts/build.py)
+│   ├─ vit-all-skills-guide/  📋 내 스킬 전체 안내 (목록 표를 본문에 자동 삽입)
+│   ├─ vit-kit-asset-sync/    툴킷 자동 관리 — 부르지 않아도 자동 실행 (scripts/build.py)
 │   ├─ vit-kit-skills-check/  스킬 작동 점검 (scripts/doctor.py)
 │   └─ vit-…/                 그 밖의 스킬들
 ├─ claude-ai/              ← Claude(웹·앱) 업로드용 zip (자동 생성)
@@ -151,6 +153,7 @@ MY-AI-TOOLKIT/
 | 2026-12-09 | `find-skills` (b8bd983) 등록 |
 | 2026-12-09 | 2.0: 폴더 방식 전환, Claude Code 플러그인 지원 |
 | 2026-12-09 | 2.1: Claude(웹·앱) 업로드용 zip 추가 |
-| 2026-12-09 | 3.0: **`vit-` 이름 규칙 도입.** agent-browser → `vit-web-browser-auto`, find-skills → `vit-kit-skills-find`. 안내 스킬 `vit-kit-skills-guide`, 자동 관리 스킬 `vit-kit-asset-sync`(빌드 스크립트 포함), `_inbox/` 추가 |
+| 2026-12-09 | 3.0: **`vit-` 이름 규칙 도입.** agent-browser → `vit-web-browser-auto`, find-skills → `vit-kit-skills-find`. 안내 스킬 `vit-all-skills-guide`, 자동 관리 스킬 `vit-kit-asset-sync`(빌드 스크립트 포함), `_inbox/` 추가 |
 | 2026-12-09 | 3.1: **작동 실패 알림 장치 추가.** 모든 스킬에 🚨 작동 실패 알림 규칙 자동 삽입, 점검 스킬 `vit-kit-skills-check`(doctor.py), `_reports/` 추가 |
 | 2026-12-09 | 3.2: **설명을 한국어 20자 안팎으로 통일** (분류 이모지로 시작, 영어 문장 금지). 빌드 검사에 규칙 추가 |
+| 2026-12-09 | 3.3: 안내 스킬 → **`vit-all-skills-guide`** (`/vit` 목록 맨 위, 목록 표를 본문에 넣어 한 파일로). 안내 표·설명에 **원래 이름** 표기. `vit-kit-asset-sync`는 부르지 않아도 **자동 실행** |
