@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-09T13:24:53+00:00",
+  "checked_at": "2026-12-09T13:39:48+00:00",
   "skills": {
     "vit-design-website-make": {
       "origin": "taste-skill",
@@ -18,16 +18,16 @@
     "vit-dev-mcp-make": {
       "origin": "mcp-builder",
       "current": "c82f95b",
-      "latest": "c82f95b",
-      "update": false,
-      "note": ""
+      "latest": null,
+      "update": null,
+      "note": "확인 못 함 (HTTPError)"
     },
     "vit-kit-skills-find": {
       "origin": "find-skills",
       "current": "b8bd983",
-      "latest": "b8bd983",
-      "update": false,
-      "note": ""
+      "latest": null,
+      "update": null,
+      "note": "확인 못 함 (HTTPError)"
     },
     "vit-web-browser-auto": {
       "origin": "agent-browser",
@@ -35,6 +35,41 @@
       "latest": "0.45.0",
       "update": false,
       "note": ""
+    },
+    "vit-design-video-make": {
+      "origin": "OpenMontage",
+      "current": "4b5c6d9",
+      "latest": "4b5c6d9",
+      "update": false,
+      "note": ""
+    },
+    "vit-dev-sound-make": {
+      "origin": "earshot",
+      "current": "1.0.0",
+      "latest": null,
+      "update": null,
+      "note": "확인 못 함 (HTTPError)"
+    },
+    "vit-web-sns-find": {
+      "origin": "Agent-Reach",
+      "current": "1.6.1",
+      "latest": null,
+      "update": null,
+      "note": "확인 못 함 (HTTPError)"
+    },
+    "vit-web-video-check": {
+      "origin": "watch",
+      "current": "0.3.2",
+      "latest": null,
+      "update": null,
+      "note": "확인 못 함 (HTTPError)"
+    },
+    "vit-web-video-convert": {
+      "origin": "yt-dlp",
+      "current": "2026.12.06",
+      "latest": null,
+      "update": null,
+      "note": "확인 못 함 (HTTPError)"
     }
   }
 }
