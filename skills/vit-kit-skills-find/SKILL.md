@@ -1,15 +1,35 @@
 ---
 name: vit-kit-skills-find
-description: "🧰[🧰툴킷] 필요한 기능의 스킬을 찾아 품질을 확인하고 추천. Use when the user asks \"is there a skill for X\", \"find a skill\", \"how do I do X\", or wants to extend capabilities."
+description: "🧰 필요한 스킬 찾아서 추천"
 metadata:
   ko-name: "스킬 찾아 추천"
   category: "kit"
   example: "피그마 관련 스킬 있어?"
   needs: "검색할 때만 Node.js (npx)"
+  check: "npx --version"
+  limits: "Claude(웹·앱)에서는 npx 검색이 인터넷 제한으로 막힐 수 있음 — 그때는 skills.sh 웹 검색으로 대신함"
   origin: "find-skills"
   source: "https://github.com/vercel-labs/skills/blob/main/skills/find-skills/SKILL.md"
   version: "b8bd983"
 ---
+
+<!-- VIT-FAILSAFE:START -->
+> 🚨 **작동 실패 알림 규칙** (MY-AI-TOOLKIT 공통 · 빌드 때 자동으로 들어감 — 직접 고치지 말 것)
+> 이 스킬을 따르다가 필요한 프로그램·파일·연결이 없거나, 명령이 실패하거나, 지금 환경에서 안 되는 기능이 필요하면:
+> 1. **성공한 척하거나 말없이 다른 방법으로 넘어가지 말고** 그 자리에서 멈춥니다.
+> 2. 아래 형식 그대로 알립니다. 원인은 쉬운 말 한 문장으로 쓰고, 오류 원문을 그대로 붙이지 않습니다.
+>
+> | 🚨 스킬 작동 알림 | |
+> |---|---|
+> | 스킬 | `/vit-kit-skills-find` |
+> | 상태 | 🔴 작동 안 함 / 🟡 일부만 작동 |
+> | 원인 | (쉬운 말 한 문장) |
+> | 해결 방법 | 1. … 2. … |
+> | 지금 할 수 있는 것 | (대신 해 줄 수 있는 일, 없으면 없음) |
+>
+> 3. 끝에 "전체 상태는 **스킬 점검해줘** 라고 말하면 확인할 수 있어요." 를 붙입니다.
+> 4. 툴킷 폴더에 쓸 수 있으면 `_reports/issues.md` 에 `| 날짜 | /vit-kit-skills-find | 상태 | 원인 |` 한 줄을 추가합니다.
+<!-- VIT-FAILSAFE:END -->
 
 > 🧰 **MY-AI-TOOLKIT 메모** — 원래 이름은 `find-skills`입니다.
 > 사용자가 찾은 스킬을 **설치·추가하겠다고 하면**, 아래의 `npx skills add` 대신 **`vit-kit-asset-sync` 스킬의 절차**로
