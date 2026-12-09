@@ -11,7 +11,9 @@ _reports/update-status.json 에 결과를 적습니다. 스킬 파일은 바꾸�
 
 확인 방법:
   · 버전이 커밋 7자리 → 깃허브에서 '그 커밋 이후, 그 스킬 경로가 바뀐 커밋'이 있는지
+  · metadata.release 가 있으면("주인/저장소") → 깃허브 '최신 릴리스' 이름표(v1.6.1 등)와 숫자로 비교
   · 버전이 0.45.0 같은 숫자 → npm 최신 버전과 비교 (패키지 이름 = metadata.origin, 또는 metadata.npm)
+  · metadata.update_check 가 "off" 이면 확인하지 않음 (원본이 너무 자주 바뀌는 경우)
   · 확인 못 하면(인터넷·제한·보관본) update 를 null 로 두고 조용히 넘어감 — 절대 오류로 끝나지 않음
 외부 라이브러리 불필요. 깃허브 토큰이 있으면 환경변수 GITHUB_TOKEN 을 씁니다(없어도 됨).
 """
@@ -93,13 +95,26 @@ def check_npm(pkg, version):
     return vtuple(latest) > vtuple(version), latest, ""
 
 
+def check_release(repo, version):
+    data = get_json(f"https://api.github.com/repos/{repo}/releases/latest")
+    tag = data.get("tag_name", "")
+    if not tag:
+        return None, None, "최신 릴리스를 못 읽음"
+    newer = vtuple(tag) > vtuple(version)
+    return newer, tag, (f"새 릴리스 {tag}" if newer else "")
+
+
 def check_one(meta):
     origin, source, version = meta.get("origin", ""), meta.get("source", ""), meta.get("version", "")
     if origin in ("", "직접 만듦") or not source:
         return None
     res = {"origin": origin, "current": version, "latest": None, "update": None, "note": ""}
     try:
-        if "보관본" in version:
+        if meta.get("update_check") == "off":
+            res["note"] = "원본이 자주 바뀌어 자동 확인 안 함"
+        elif meta.get("release"):
+            res["update"], res["latest"], res["note"] = check_release(meta["release"], version)
+        elif "보관본" in version:
             res["note"] = "보관된 원본이라 자동 확인 안 함"
         elif re.fullmatch(r"[0-9a-f]{7,40}", version):
             res["update"], res["latest"], res["note"] = check_github(source, version)
