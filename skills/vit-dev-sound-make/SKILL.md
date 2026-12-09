@@ -1,8 +1,8 @@
 ---
 name: vit-dev-sound-make
-description: "💻 효과음 만들기·듣기 안내 (earshot)"
+description: "💻 효과음이 필요할 때 (earshot)"
 metadata:
-  ko-name: "효과음 만들기·소리 듣기 (설치 안내)"
+  ko-name: "앱·영상에 넣을 효과음을 만들거나 소리를 확인하고 싶을 때 (설치 안내)"
   category: "dev"
   example: "성공했을 때 나는 부드러운 효과음 만들어줘"
   needs: "Python 3.10 이상, ffmpeg·ffprobe (설치하면 약 350MB의 파이썬 패키지가 함께 깔림)"
