@@ -1,8 +1,8 @@
 ---
 name: vit-design-video-make
-description: "🎨 AI 영상 제작 도구 안내 (OpenMontage)"
+description: "🎨 설명·홍보 영상 만들 때 (OpenMontage)"
 metadata:
-  ko-name: "AI 영상 제작 시스템 (설치 안내)"
+  ko-name: "글이나 참고 영상으로 설명·홍보 영상을 만들고 싶을 때 (설치 안내)"
   category: "design"
   example: "이 영상 느낌으로 45초짜리 설명 영상 만들어줘"
   needs: "Python 3.10 이상, Node.js 18 이상, FFmpeg, git"
