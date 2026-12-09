@@ -34,9 +34,26 @@ CATEGORIES = {
     "kit": ("🧰", "툴킷 관리"),
 }
 VERBS = {"make", "check", "fix", "find", "auto", "convert", "guide", "sync"}
+DESC_GOAL, DESC_MAX = 20, 25  # 설명: 평균 20자 이내, 최대 25자
 NAME_RE = re.compile(r"^vit-[a-z0-9]+(-[a-z0-9]+)+$")
 REQUIRED_META = ["ko-name", "category", "example"]
 GUIDE = "vit-kit-skills-guide"
+FS_START, FS_END = "<!-- VIT-FAILSAFE:START -->", "<!-- VIT-FAILSAFE:END -->"
+FAILSAFE = """> 🚨 **작동 실패 알림 규칙** (MY-AI-TOOLKIT 공통 · 빌드 때 자동으로 들어감 — 직접 고치지 말 것)
+> 이 스킬을 따르다가 필요한 프로그램·파일·연결이 없거나, 명령이 실패하거나, 지금 환경에서 안 되는 기능이 필요하면:
+> 1. **성공한 척하거나 말없이 다른 방법으로 넘어가지 말고** 그 자리에서 멈춥니다.
+> 2. 아래 형식 그대로 알립니다. 원인은 쉬운 말 한 문장으로 쓰고, 오류 원문을 그대로 붙이지 않습니다.
+>
+> | 🚨 스킬 작동 알림 | |
+> |---|---|
+> | 스킬 | `/{name}` |
+> | 상태 | 🔴 작동 안 함 / 🟡 일부만 작동 |
+> | 원인 | (쉬운 말 한 문장) |
+> | 해결 방법 | 1. … 2. … |
+> | 지금 할 수 있는 것 | (대신 해 줄 수 있는 일, 없으면 없음) |
+>
+> 3. 끝에 "전체 상태는 **스킬 점검해줘** 라고 말하면 확인할 수 있어요." 를 붙입니다.
+> 4. 툴킷 폴더에 쓸 수 있으면 `_reports/issues.md` 에 `| 날짜 | /{name} | 상태 | 원인 |` 한 줄을 추가합니다."""
 
 
 def parse_frontmatter(text):
@@ -111,10 +128,15 @@ def load_skills(root):
             err.append(f"마지막 단어(동작) '{parts[-1]}'는 정해진 동사가 아님: {', '.join(sorted(VERBS))}")
         if not desc:
             err.append("description 이 비어 있음")
-        if len(desc) > 200:
-            err.append(f"description 이 {len(desc)}자 (200자 이하여야 Claude에 올라감)")
-        if not desc.startswith("🧰["):
-            err.append("description 은 '🧰[분류]' 로 시작해야 함")
+        cat_emoji = CATEGORIES.get(parts[1], ("", ""))[0] if len(parts) >= 2 else ""
+        if len(desc) > DESC_MAX:
+            err.append(f"description 이 {len(desc)}자 — {DESC_MAX}자 이하로 줄일 것 (목표 {DESC_GOAL}자 안팎)")
+        elif len(desc) > DESC_GOAL + 2:
+            print(f"   💬 {folder}: 설명 {len(desc)}자 — 목표({DESC_GOAL}자 안팎)보다 김")
+        if cat_emoji and not desc.startswith(cat_emoji + " "):
+            err.append(f"description 은 분류 이모지 '{cat_emoji} ' 로 시작해야 함 (예: '{cat_emoji} 핵심 동작')")
+        if re.search(r"[A-Za-z]{4,}", desc.replace(name, "")):
+            err.append("description 은 한국어로만 짧게 (영어 문장 금지)")
         for k in REQUIRED_META:
             if not meta.get(k):
                 err.append(f"metadata.{k} 가 없음")
@@ -148,6 +170,8 @@ def catalog_md(skills, today):
                 f"- summary: {s['desc']}",
                 f"- example: {m.get('example','')}",
                 f"- needs: {m.get('needs','없음')}",
+                f"- check: {m.get('check','없음')}",
+                f"- limits: {m.get('limits','없음')}",
                 f"- origin: {m.get('origin','직접 만듦')}",
                 f"- version: {m.get('version','-')}",
                 "",
@@ -177,6 +201,24 @@ def replace_block(path, start, end, content, inline=False):
     text = pat.sub(lambda _: f"{start}{sep}{content}{sep}{end}", text)
     open(path, "w", encoding="utf-8").write(text)
     return True
+
+
+def ensure_failsafe(skill):
+    """모든 스킬 본문 맨 위에 작동 실패 알림 규칙을 넣거나 최신 내용으로 바꾼다."""
+    block = f"{FS_START}\n{FAILSAFE.replace('{name}', skill['name'])}\n{FS_END}"
+    body = skill["body"]
+    pat = re.compile(re.escape(FS_START) + r".*?" + re.escape(FS_END), re.S)
+    new_body = pat.sub(lambda _: block, body) if pat.search(body) else block + "\n\n" + body
+    if new_body != body:
+        path = os.path.join(skill["dir"], "SKILL.md")
+        text = open(path, encoding="utf-8").read()
+        head = text[: len(text) - len(body)] if text.endswith(body) else None
+        if head is None:
+            raise SystemExit(f"{skill['name']}: SKILL.md 본문 위치를 찾지 못함")
+        open(path, "w", encoding="utf-8").write(head + new_body)
+        skill["body"] = new_body
+        return True
+    return False
 
 
 def build_zip(skill, outdir):
@@ -213,7 +255,15 @@ def main():
         sys.exit(2)
     print("✅ 모든 스킬이 vit- 규칙을 지킴")
     if check_only:
+        missing = [s["name"] for s in skills if FS_START not in s["body"]]
+        if missing:
+            print("⚠️  작동 실패 알림 규칙이 아직 없는 스킬:", ", ".join(missing), "(빌드하면 자동으로 들어감)")
         return
+
+    # 0) 모든 스킬에 작동 실패 알림 규칙
+    changed = [s["name"] for s in skills if ensure_failsafe(s)]
+    if changed:
+        print("🚨 작동 실패 알림 규칙 삽입·갱신:", ", ".join(changed))
 
     # 1) 안내 스킬 목록
     guide = next((s for s in skills if s["name"] == GUIDE), None)
