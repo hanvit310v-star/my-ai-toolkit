@@ -1,8 +1,8 @@
 ---
 name: vit-web-browser-auto
-description: "🌐 웹사이트 열고 클릭·입력·캡처 (agent-browser)"
+description: "🌐 사이트를 대신 조작할 때 (agent-browser)"
 metadata:
-  ko-name: "브라우저 자동 조작"
+  ko-name: "사이트에 들어가 클릭·입력·스크린샷까지 시키고 싶을 때"
   category: "web"
   example: "이 사이트 열어서 로그인 버튼 눌러보고 스크린샷 찍어줘"
   needs: "agent-browser 프로그램"
