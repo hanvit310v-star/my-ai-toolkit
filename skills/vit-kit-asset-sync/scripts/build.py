@@ -9,6 +9,8 @@ MY-AI-TOOLKIT 빌드 스크립트 (vit-kit-asset-sync 전용)
   3. Claude(웹·앱) 업로드용 zip을 claude-ai/ 에 새로 만들기
   4. Claude Code 플러그인 설정(.claude-plugin/marketplace.json)의 스킬 목록 갱신
   5. MY-AI-TOOLKIT.md 와 README.md 의 자동 목록 표 갱신
+  6. 📑 문서 동기화 점검 — 폴더 구조·문서 버전·변경 기록이 실제와 어긋나면 ⚠️ 로 알리고
+     종료 코드 3 으로 끝남 (문서를 고친 뒤 다시 실행하면 통과 → 그다음에 깃허브 업로드)
 
 사용법:
   python3 build.py <MY-AI-TOOLKIT 폴더 경로>          # 검사 + 생성
@@ -17,6 +19,7 @@ MY-AI-TOOLKIT 빌드 스크립트 (vit-kit-asset-sync 전용)
 외부 라이브러리가 필요 없습니다 (파이썬 기본 기능만 사용).
 """
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -288,6 +291,82 @@ def build_zip(skill, outdir):
     return zpath
 
 
+FP_PATH = os.path.join("_reports", "docs-fingerprint.json")
+
+
+def skill_fingerprint(skill_dir):
+    """스킬 폴더 내용의 지문. 빌드가 자동으로 넣는 부분(알림 규칙·목록 표)은 빼고 계산."""
+    h = hashlib.sha1()
+    for base, dirs, files in os.walk(skill_dir):
+        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+        for f in sorted(files):
+            if f.startswith("."):
+                continue
+            full = os.path.join(base, f)
+            data = open(full, "rb").read()
+            if f == "SKILL.md":
+                t = data.decode("utf-8")
+                t = re.sub(re.escape(FS_START) + r".*?" + re.escape(FS_END), "", t, flags=re.S)
+                t = re.sub(re.escape(CAT_START) + r".*?" + re.escape(CAT_END), "", t, flags=re.S)
+                data = t.encode("utf-8")
+            h.update(os.path.relpath(full, skill_dir).encode("utf-8"))
+            h.update(data)
+    return h.hexdigest()[:12]
+
+
+def docs_sync_check(root, skills):
+    """문서가 실제 폴더·버전과 어긋났는지 점검한다. (고치지는 않고 ⚠️ 목록과 현재 지문만 돌려줌)"""
+    warns = []
+    md_path = os.path.join(root, "MY-AI-TOOLKIT.md")
+    if not os.path.isfile(md_path):
+        return ["MY-AI-TOOLKIT.md 가 없음"], None
+    md = open(md_path, encoding="utf-8").read()
+
+    # 1) 폴더 구조(4번)에 최상위 폴더·파일이 모두 적혀 있는지
+    m = re.search(r"## 4\..*?```(.*?)```", md, re.S)
+    if not m:
+        warns.append("MY-AI-TOOLKIT.md 에 '4. 폴더 구조' 코드 블록이 없음")
+    else:
+        tree = m.group(1)
+        for entry in sorted(os.listdir(root)):
+            if entry.startswith(".") and entry != ".claude-plugin":  # .git·.DS_Store 같은 숨김 항목은 제외
+                continue
+            if entry == "__pycache__":
+                continue
+            if entry not in tree:
+                warns.append(f"폴더 구조(4번)에 '{entry}' 가 없음 → MY-AI-TOOLKIT.md 4번·README.md 를 고치세요")
+
+    # 2) 문서 버전에 맞는 변경 기록 줄이 있는지
+    mv = re.search(r"\|\s*문서 버전\s*\|\s*([0-9]+\.[0-9]+)", md)
+    ver = mv.group(1) if mv else None
+    if not ver:
+        warns.append("MY-AI-TOOLKIT.md 에 '문서 버전' 줄이 없음")
+    elif not re.search(r"\|\s*[0-9-]+\s*\|\s*" + re.escape(ver) + r"\s*:", md):
+        warns.append(f"문서 버전 {ver} 에 해당하는 변경 기록 줄(`| 날짜 | {ver}: 내용 |`)이 5번에 없음")
+
+    # 3) 스킬 내용이 바뀌었는데 문서 버전이 그대로인지 (마지막으로 점검을 통과했을 때와 비교)
+    cur = {"doc_version": ver, "skills": {s["name"]: skill_fingerprint(s["dir"]) for s in skills}}
+    fp_file = os.path.join(root, FP_PATH)
+    if os.path.isfile(fp_file):
+        try:
+            old = json.load(open(fp_file, encoding="utf-8"))
+        except ValueError:
+            old = {}
+        if ver and old.get("doc_version") == ver:
+            old_sk = old.get("skills", {})
+            diff = sorted({n for n in cur["skills"] if old_sk.get(n) != cur["skills"][n]} | (set(old_sk) - set(cur["skills"])))
+            if diff:
+                warns.append(f"스킬이 바뀌었는데({', '.join(diff)}) 문서 버전({ver})이 그대로임 → 문서 버전을 올리고 변경 기록에 한 줄 추가")
+    return warns, cur
+
+
+def save_fingerprint(root, cur):
+    path = os.path.join(root, FP_PATH)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    json.dump(cur, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    open(path, "a", encoding="utf-8").write("\n")
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -308,6 +387,9 @@ def main():
         missing = [s["name"] for s in skills if FS_START not in s["body"]]
         if missing:
             print("⚠️  작동 실패 알림 규칙이 아직 없는 스킬:", ", ".join(missing), "(빌드하면 자동으로 들어감)")
+        warns, _ = docs_sync_check(root, skills)
+        for w in warns:
+            print("⚠️  문서 동기화:", w)
         return
 
     # 0) 모든 스킬에 작동 실패 알림 규칙
@@ -350,9 +432,22 @@ def main():
                             f"{len(skills)}개 (마지막 빌드 {today})", inline=True)
         print(f"📝 {fname} 표 갱신" if ok else f"⚠️  {fname} 에 표 자리(CATALOG 표시)가 없음")
 
-    print("\n🎉 빌드 완료")
+    # 5) 문서 동기화 점검 (어긋나면 ⚠️ 를 알리고, 고친 뒤 다시 빌드할 때까지 실패로 끝냄)
+    warns, cur = docs_sync_check(root, skills)
+    print("\n📑 문서 동기화 점검")
+    if warns:
+        for w in warns:
+            print("   ⚠️ ", w)
+        print("   → 위 ⚠️ 를 모두 고친 뒤 build.py 를 다시 실행하세요. (고치기 전에는 깃허브에 올리지 않습니다)")
+    else:
+        print("   ✅ 문서(폴더 구조·문서 버전·변경 기록)가 현재 상태와 맞음")
+        save_fingerprint(root, cur)
+
+    print("\n🎉 빌드 완료" if not warns else "\n🟡 빌드는 끝났지만 문서 점검 ⚠️ 가 남아 있어요")
     for s in skills:
         print(f"   /{s['name']:<28} {s['meta'].get('ko-name','')}")
+    if warns:
+        sys.exit(3)
 
 
 if __name__ == "__main__":

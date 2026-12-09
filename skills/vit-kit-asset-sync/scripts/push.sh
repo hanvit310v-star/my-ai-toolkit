@@ -8,6 +8,7 @@
 # - 바뀐 파일만 올리고, 바뀐 게 없으면 아무것도 하지 않습니다.
 # - 실패하면 이유를 한국어 한 줄로 알려주고 종료 코드 1을 돌려줍니다.
 set -u
+export GIT_TERMINAL_PROMPT=0   # 로그인 물음에서 멈추지 않고 바로 실패 처리
 REPO_URL="${TOOLKIT_REPO_URL:-https://github.com/hanvit310v-star/my-ai-toolkit.git}"
 DIR="${1:?툴킷 폴더 경로가 필요합니다}"
 MSG="${2:-툴킷 자동 업데이트}"
@@ -17,6 +18,12 @@ fail() { echo "❌ 깃허브 업로드 실패: $1"; exit 1; }
 command -v git >/dev/null 2>&1 || fail "이 환경에 git 프로그램이 없습니다."
 cd "$DIR" || fail "툴킷 폴더를 열 수 없습니다: $DIR"
 [ -f MY-AI-TOOLKIT.md ] || fail "MY-AI-TOOLKIT 폴더가 아닙니다: $DIR"
+
+# 처음 연결하기 전에 깃허브에 닿을 수 있는지 먼저 확인 (실패해도 폴더에 .git 찌꺼기를 남기지 않음)
+if [ ! -d .git ]; then
+  git ls-remote --exit-code "$REPO_URL" HEAD >/dev/null 2>&1 \
+    || fail "깃허브 저장소에 접속하지 못했습니다. (비공개 저장소라 깃허브 로그인이 필요해요: gh auth login · 또는 이 환경에서 인터넷이 막혀 있을 수 있어요)"
+fi
 
 if [ ! -d .git ]; then
   echo "🔗 처음 한 번: 깃허브 저장소와 연결합니다"
