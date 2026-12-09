@@ -1,7 +1,10 @@
 {
-  "doc_version": "3.5",
+  "doc_version": "3.6",
   "skills": {
     "vit-all-skills-guide": "61d031a8de79",
+    "vit-design-website-make": "18ae2894253c",
+    "vit-dev-gsd-guide": "4bda19452774",
+    "vit-dev-mcp-make": "7e5438d835b4",
     "vit-kit-asset-sync": "ebec0d215043",
     "vit-kit-skills-check": "2d4065716c9e",
     "vit-kit-skills-find": "8ff69bec8370",
