@@ -1,7 +1,8 @@
 {
-  "doc_version": "5.7",
+  "doc_version": "5.8",
   "skills": {
     "vit-all-skills-guide": "8c2eb38dc66d",
+    "vit-design-figma-make": "2ee05a7be5c6",
     "vit-design-video-make": "15a26e78e0da",
     "vit-design-website-make": "e64c78c01f60",
     "vit-dev-gsd-guide": "e40d32b5f14e",

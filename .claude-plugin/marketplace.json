@@ -13,6 +13,7 @@
       "strict": false,
       "skills": [
         "./skills/vit-all-skills-guide",
+        "./skills/vit-design-figma-make",
         "./skills/vit-design-video-make",
         "./skills/vit-design-website-make",
         "./skills/vit-dev-gsd-guide",
