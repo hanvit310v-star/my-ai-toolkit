@@ -1,6 +1,6 @@
 ---
 name: vit-web-video-convert
-description: "🌐 영상·소리를 내려받을 때 (yt-dlp)"
+description: "🌐 영상·mp3 파일로 받을 때 (yt-dlp)"
 metadata:
   ko-name: "영상 링크에서 영상·mp3·자막 파일을 내려받고 싶을 때 (설치 안내)"
   category: "web"

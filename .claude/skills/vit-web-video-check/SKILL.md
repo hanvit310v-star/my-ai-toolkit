@@ -1,6 +1,6 @@
 ---
 name: vit-web-video-check
-description: "🌐 영상 내용을 분석할 때 (watch)"
+description: "🌐 영상 장면까지 분석할 때 (watch)"
 metadata:
   ko-name: "영상 링크의 장면·자막을 보고 내용을 분석하고 싶을 때"
   category: "web"

@@ -1,6 +1,6 @@
 ---
 name: vit-design-sfx-make
-description: "🎨 영상 효과음을 입힐 때 (real-sfx)"
+description: "🎨 만든 영상에 효과음 입힐 때 (real-sfx)"
 metadata:
   ko-name: "만든 영상의 클릭·전환 장면에 진짜 녹음 효과음을 딱 맞춰 넣고 싶을 때"
   category: "design"

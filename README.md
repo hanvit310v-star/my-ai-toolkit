@@ -69,11 +69,17 @@ Claude Code에서 `/vit`를 치면 **내 스킬만** 모아서 보여요. (`/vit
 | 🟢 **A.** AI가 띄우는 **저장 카드**에서 **저장** 한 번 (자동 안내 · 추천) — 카드가 안 뜨면 `claude-ai/`의 zip을 *사용자 지정 → 스킬*에 업로드 | Claude + Claude Code |
 | 🔵 **B.** Claude Code에서 `/plugin marketplace add hanvit310v-star/my-ai-toolkit` → `/plugin install my-ai-toolkit@my-ai-toolkit` | Claude Code만 |
 | 🟠 **E.** Claude **Code 탭**에서 `MY-AI-TOOLKIT` 폴더를 열기만 하면 끝 (계정 등록·설치 없이 `/vit-…` 즉시 사용, 새 계정·새 기기 모두 · 추천) — 단 계정 등록(A)과 같이 하면 짧은 이름과 `/vit-x:vit-x`가 함께 보임 | Code 탭 |
-| 🟣 **D.** 새 컴퓨터 터미널에서 `bash install.sh` 한 줄 (폴더 내려받기 + `vit-` 스킬 등록 + 스킬이 아닌 에셋 설치까지. `bash install.sh --tools`를 붙이면 ffmpeg·yt-dlp 같은 프로그램도 **없는 것만 y/n 확인 후** 설치) — 먼저 `bash install.sh --dry-run`으로 미리보기 가능 | Claude Code만 (그 컴퓨터) |
+| 🟣 **D.** 새 컴퓨터 터미널에서 `bash install.sh` 한 줄 (윈도우는 PowerShell에서 `install.ps1`) (폴더 내려받기 + `vit-` 스킬 등록 + `[자동선택]` 규칙 등록 + 스킬이 아닌 에셋 설치까지. `bash install.sh --tools`를 붙이면 ffmpeg·yt-dlp 같은 프로그램도 **없는 것만 y/n 확인 후** 설치) — 먼저 `bash install.sh --dry-run`으로 미리보기 가능 | Claude Code만 (그 컴퓨터) |
 
 ---
 
-## 📋 들어 있는 스킬 <!-- COUNT:START -->16개 (마지막 빌드 2026-12-13)<!-- COUNT:END -->
+## 🧭 선택형 자동 적용 (내가 켤 때만)
+
+프롬프트 맨 앞에 **`[자동선택]`** 을 붙이거나 "스킬 알아서 골라줘"라고 쓰면, 그 프롬프트 한 번에 맞는 스킬을 AI가 골라 실행합니다. 평소에는 켜지지 않습니다. 설치(`install.sh`/`install.ps1`)가 이 규칙을 내 Claude 전체 설정에 등록합니다. 자세한 기준은 `skills/vit-kit-assets-auto/SKILL.md`.
+
+---
+
+## 📋 들어 있는 스킬 <!-- COUNT:START -->17개 (마지막 빌드 2026-12-13)<!-- COUNT:END -->
 
 <!-- CATALOG:START -->
 | 분류 | 스킬 이름 (부르는 법) | 이럴 때 써요 | 이렇게 말해 보세요 | 원래 이름 | 버전 |
@@ -92,6 +98,7 @@ Claude Code에서 `/vit`를 치면 **내 스킬만** 모아서 보여요. (`/vit
 | 💻 개발 | `/vit-dev-mcp-make` | Claude를 슬랙·노션 같은 외부 서비스와 연결하는 도구(MCP)를 만들 때 | 슬랙과 연결되는 MCP 서버 만들어줘 | mcp-builder | c82f95b |
 | 💻 개발 | `/vit-dev-sound-make` | 앱·영상에 넣을 효과음을 만들거나 소리를 확인하고 싶을 때 (설치 안내) | 성공했을 때 나는 부드러운 효과음 만들어줘 | earshot | 1.0.0 |
 | 🧰 툴킷 관리 | `/vit-kit-asset-sync` 🤖자동 | 스킬·파일을 받았을 때 (자동 · 부를 필요 없음) | (스킬·파일을 그냥 주기만 하면 자동) | 직접 만듦 | 1.7 |
+| 🧰 툴킷 관리 | `/vit-kit-assets-auto` | '스킬 알아서 골라줘'처럼 이번 작업에 맞는 스킬을 AI가 자동으로 고르게 하고 싶을 때 | [자동선택] 이 유튜브 영상 처음 10초 훅 분석해줘 | 직접 만듦 | 1.0 |
 | 🧰 툴킷 관리 | `/vit-kit-skills-check` | 스킬이 안 되거나, 잘 켜져 있는지 확인하고 싶을 때 | 스킬 점검해줘 | 직접 만듦 | 1.0 |
 | 🧰 툴킷 관리 | `/vit-kit-skills-find` | '이런 일 도와주는 스킬 없나?' 싶을 때 (인터넷 검색) | 피그마 관련 스킬 있어? | find-skills | b8bd983 |
 <!-- CATALOG:END -->
@@ -99,7 +106,9 @@ Claude Code에서 `/vit`를 치면 **내 스킬만** 모아서 보여요. (`/vit
 ### 🧭 스킬이 아닌 에셋
 
 <!-- NOSKILL:START -->
-_아직 없어요. 항상 지킬 규칙·지침 파일처럼 **넣기만 해도 저절로 적용되는 에셋**을 받으면(스킬로 만들지 않음) 여기에 나와요._
+| 이름 | 이럴 때 적용돼요 | 반영한 곳 | 원래 이름 |
+|---|---|---|---|
+| claude-routing.md | 새 컴퓨터에 설치할 때 | `files/claude-routing.md` · `install.sh` · `install.ps1` | — |
 <!-- NOSKILL:END -->
 
 ---

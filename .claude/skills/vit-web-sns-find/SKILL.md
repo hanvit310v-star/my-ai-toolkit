@@ -1,6 +1,6 @@
 ---
 name: vit-web-sns-find
-description: "🌐 유튜브·SNS 글 읽을 때 (Agent-Reach)"
+description: "🌐 유튜브 자막·SNS 글 읽을 때 (Agent-Reach)"
 metadata:
   ko-name: "유튜브·SNS 글이나 자막을 읽고 요약하고 싶을 때 (설치 안내)"
   category: "web"

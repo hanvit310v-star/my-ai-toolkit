@@ -14,4 +14,5 @@
 <!-- NOSKILL:START -->
 | 이름 | 이럴 때 적용돼요 | 반영한 곳 | 원래 이름 |
 |---|---|---|---|
+| claude-routing.md | 새 컴퓨터에 설치할 때 | `files/claude-routing.md` · `install.sh` · `install.ps1` | — |
 <!-- NOSKILL:END -->

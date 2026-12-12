@@ -1,6 +1,6 @@
 ---
 name: vit-design-website-make
-description: "🎨 웹사이트 디자인할 때 (taste-skill)"
+description: "🎨 소개 웹사이트 만들 때 (taste-skill)"
 metadata:
   ko-name: "회사·제품·카페 소개 웹사이트를 디자인하고 싶을 때"
   category: "design"

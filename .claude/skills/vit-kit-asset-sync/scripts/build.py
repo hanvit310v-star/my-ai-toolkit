@@ -381,6 +381,27 @@ def run_update_check(root):
         print(f"   ➖ 원본 업데이트 확인을 건너뜀 ({type(e).__name__})")
 
 
+_GIT_MODES = None
+
+
+def _source_mode(full, rel):
+    """zip 안 파일 권한. 맥·리눅스는 실제 파일 권한, 윈도우는 파일 권한이 없으므로
+    깃에 기록된 실행 권한(100755)을 따른다 → 어느 컴퓨터에서 빌드해도 같은 zip이 나옴."""
+    if os.name != "nt":
+        return os.stat(full).st_mode & 0o777
+    global _GIT_MODES
+    if _GIT_MODES is None:
+        _GIT_MODES = {}
+        try:
+            out = subprocess.run(["git", "ls-files", "-s"], capture_output=True, encoding="utf-8").stdout
+            for line in out.splitlines():
+                meta, _, path = line.partition("\t")
+                _GIT_MODES[path] = meta.split()[0]
+        except Exception:
+            pass
+    return 0o755 if _GIT_MODES.get("skills/" + rel) == "100755" else 0o644
+
+
 def build_zip(skill, outdir):
     """Claude(웹·앱)용 zip: 맨 위에 스킬 폴더, SKILL.md 머리말은 name/description 만 남김.
     같은 내용이면 항상 같은 파일이 되도록(시간·순서 고정) 만든다 → 안 바뀐 스킬의 zip은 다시 올릴 필요가 없음."""
@@ -397,14 +418,14 @@ def build_zip(skill, outdir):
             dirs.sort()
             for f in sorted(files):
                 full = os.path.join(base, f)
-                rel = os.path.relpath(full, os.path.dirname(skill["dir"]))
+                rel = os.path.relpath(full, os.path.dirname(skill["dir"])).replace(os.sep, "/")  # 윈도우의 \\ 를 / 로
                 if rel == f"{skill['name']}/SKILL.md":
                     slim = (f"---\nname: {skill['name']}\ndescription: {yaml_str(skill['desc'])}\n---\n\n"
                             + skill["body"])
                     put(z, rel, slim)
                 elif "__pycache__" not in rel and not f.startswith("."):
                     with open(full, "rb") as fh:
-                        put(z, rel, fh.read(), os.stat(full).st_mode & 0o777)
+                        put(z, rel, fh.read(), _source_mode(full, rel))
     return zpath
 
 

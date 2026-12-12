@@ -1,6 +1,6 @@
 ---
 name: vit-design-video-make
-description: "🎨 설명·홍보 영상 만들 때 (OpenMontage)"
+description: "🎨 설명·홍보 영상 새로 만들 때 (OpenMontage)"
 metadata:
   ko-name: "글이나 참고 영상으로 설명·홍보 영상을 만들고 싶을 때 (설치 안내)"
   category: "design"

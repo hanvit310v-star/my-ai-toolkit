@@ -1,6 +1,6 @@
 ---
 name: vit-web-sound-find
-description: "🌐 무료 효과음을 구할 때 (Openverse API)"
+description: "🌐 무료 효과음 찾을 때 (Openverse API)"
 metadata:
   ko-name: "영상·앱에 쓸 무료 효과음이나 음악을 사용 조건까지 확인해서 찾고 싶을 때"
   category: "web"

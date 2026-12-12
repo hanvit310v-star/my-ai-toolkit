@@ -1,6 +1,6 @@
 ---
 name: vit-dev-sound-make
-description: "💻 효과음이 필요할 때 (earshot)"
+description: "💻 효과음을 직접 만들 때 (earshot)"
 metadata:
   ko-name: "앱·영상에 넣을 효과음을 만들거나 소리를 확인하고 싶을 때 (설치 안내)"
   category: "dev"

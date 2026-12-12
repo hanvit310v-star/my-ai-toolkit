@@ -21,6 +21,7 @@
         "./skills/vit-dev-mcp-make",
         "./skills/vit-dev-sound-make",
         "./skills/vit-kit-asset-sync",
+        "./skills/vit-kit-assets-auto",
         "./skills/vit-kit-skills-check",
         "./skills/vit-kit-skills-find",
         "./skills/vit-web-browser-auto",
