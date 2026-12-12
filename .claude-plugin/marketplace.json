@@ -14,6 +14,7 @@
       "skills": [
         "./skills/vit-all-skills-guide",
         "./skills/vit-design-figma-make",
+        "./skills/vit-design-sfx-make",
         "./skills/vit-design-video-make",
         "./skills/vit-design-website-make",
         "./skills/vit-dev-gsd-guide",
@@ -24,6 +25,7 @@
         "./skills/vit-kit-skills-find",
         "./skills/vit-web-browser-auto",
         "./skills/vit-web-sns-find",
+        "./skills/vit-web-sound-find",
         "./skills/vit-web-video-check",
         "./skills/vit-web-video-convert"
       ],

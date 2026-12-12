@@ -6,3 +6,4 @@
 | 날짜 | 에셋 | 결정 | 지문 | 메모 |
 |---|---|---|---|---|
 | 2026-12-13 | `vit-design-figma-make` | 통과 | `a1b789fd4f08` | A등급, 위험 신호 없음 |
+| 2026-12-13 | `vit-design-sfx-make` | 통과 | `995f5b68ae3f` | real-sfx edbefcb, 스크립트 검토 후 통과, node_modules 제외 |

@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-10T01:15:43+09:00",
+  "checked_at": "2026-12-13T03:53:07+09:00",
   "skills": {
     "vit-design-website-make": {
       "origin": "taste-skill",
@@ -70,6 +70,27 @@
       "latest": null,
       "update": null,
       "note": "확인 못 함 (HTTPError)"
+    },
+    "vit-design-figma-make": {
+      "origin": "figma-designer",
+      "current": "456d9e0",
+      "latest": null,
+      "update": null,
+      "note": "확인 못 함 (HTTPError)"
+    },
+    "vit-design-sfx-make": {
+      "origin": "real-sfx",
+      "current": "edbefcb",
+      "latest": null,
+      "update": null,
+      "note": "확인 못 함 (HTTPError)"
+    },
+    "vit-web-sound-find": {
+      "origin": "Openverse API",
+      "current": "2026-12-13",
+      "latest": null,
+      "update": null,
+      "note": "버전 형식을 몰라 확인 안 함"
     }
   }
 }
