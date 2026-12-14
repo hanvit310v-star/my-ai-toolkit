@@ -109,7 +109,7 @@ Claude Code에서 `/vit`를 치면 **내 스킬만** 모아서 보여요. (`/vit
 
 ---
 
-## 📋 들어 있는 스킬 <!-- COUNT:START -->18개 (마지막 빌드 2026-12-14)<!-- COUNT:END -->
+## 📋 들어 있는 스킬 <!-- COUNT:START -->19개 (마지막 빌드 2026-12-14)<!-- COUNT:END -->
 
 <!-- CATALOG:START -->
 | 분류 | 스킬 이름 (부르는 법) | 이럴 때 써요 | 이렇게 말해 보세요 | 원래 이름 | 버전 |
@@ -117,6 +117,7 @@ Claude Code에서 `/vit`를 치면 **내 스킬만** 모아서 보여요. (`/vit
 | 📋 전체 안내 | `/vit-all-skills-guide` | 가진 스킬이 뭔지, 지금 뭘 써야 할지 모를 때 | 내 스킬 뭐 있어? | 직접 만듦 | 2.2 |
 | 🎨 디자인 | `/vit-design-figma-make` | 피그마에서 화면·컴포넌트를 일관된 색·간격 규칙으로 만들거나 점검하고 싶을 때 | 피그마에 로그인 화면 디자인해줘 | figma-designer | 456d9e0 |
 | 🎨 디자인 | `/vit-design-hyperframes-make` | 글·차트·화면을 HTML로 짜서 영상 파일로 뽑고 싶을 때 | 우리 회사 소개 영상 15초짜리 HyperFrames로 만들어줘 | hyperframes | 2026-12-14 |
+| 🎨 디자인 | `/vit-design-remotion-make` | React 코드로 앱 화면 움직임·모션그래픽을 짜서 MP4 영상으로 뽑고 싶을 때 (설치 안내) | Remotion으로 앱 화면이 튀어나오는 15초 모션그래픽 만들어줘 | remotion | 95b307d |
 | 🎨 디자인 | `/vit-design-sfx-make` | 만든 영상의 클릭·전환 장면에 진짜 녹음 효과음을 딱 맞춰 넣고 싶을 때 | 이 모션그래픽 영상에 효과음 넣어줘 | real-sfx | edbefcb |
 | 🎨 디자인 | `/vit-design-video-make` | 글이나 참고 영상으로 설명·홍보 영상을 만들고 싶을 때 (설치 안내) | 이 영상 느낌으로 45초짜리 설명 영상 만들어줘 | OpenMontage | 4b5c6d9 |
 | 🎨 디자인 | `/vit-design-website-make` | 회사·제품·카페 소개 웹사이트를 디자인하고 싶을 때 | 우리 카페 소개 웹사이트 만들어줘 | taste-skill | 952435f |

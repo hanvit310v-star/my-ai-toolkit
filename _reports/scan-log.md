@@ -8,3 +8,4 @@
 | 2026-12-13 | `vit-design-figma-make` | 통과 | `a1b789fd4f08` | A등급, 위험 신호 없음 |
 | 2026-12-13 | `vit-design-sfx-make` | 통과 | `995f5b68ae3f` | real-sfx edbefcb, 스크립트 검토 후 통과, node_modules 제외 |
 | 2026-12-14 | `hyperframes` | 통과 | `99cb173a7236` | C등급 검토: 🔴0 · 🟡은 npx 사용 설명·크롬/npm 경로용 환경변수·지도 데이터 CDN·샘플 HTML. 키 전송·삭제·난독화 없음. 사용 기록 전송은 사용자에게 먼저 묻는 방식 |
+| 2026-12-14 | `vit-design-remotion-make` | 승인 | `18f73ee4ded9` | remotion-dev/skills 95b307d C등급 검토(🔴0·🟡179: 문서 설치안내·저장소 관리 스크립트·예시코드). 파일은 복사하지 않고 안내 스킬만 작성 |

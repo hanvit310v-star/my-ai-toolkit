@@ -69,6 +69,7 @@ metadata:
 | 효과음을 합성해 만들기, 소리 들어보기 | vit-dev-sound-make |
 | 만든 영상에 효과음 입히기 | vit-design-sfx-make |
 | 설명·홍보 영상 새로 만들기 | vit-design-video-make |
+| React 코드로 모션그래픽·UI 애니메이션 영상 만들기 | vit-design-remotion-make |
 | 피그마에서 화면·컴포넌트 디자인·점검 | vit-design-figma-make |
 | 회사·제품·카페 소개 웹사이트 디자인 | vit-design-website-make |
 | 큰 개발을 단계별로 쪼개 진행 | vit-dev-gsd-guide |

@@ -36,7 +36,7 @@ metadata:
 ## 🗂️ 최신 목록 (빌드 때 자동으로 채워짐 — 직접 고치지 말 것)
 
 <!-- CATALOG-DATA:START -->
-_마지막 갱신: 2026-12-14 · 스킬 17개 (자동 실행 스킬 1개는 숨김)_
+_마지막 갱신: 2026-12-14 · 스킬 18개 (자동 실행 스킬 1개는 숨김)_
 
 #### 📋 전체 안내 (1)
 
@@ -44,12 +44,13 @@ _마지막 갱신: 2026-12-14 · 스킬 17개 (자동 실행 스킬 1개는 숨�
 |---|---|---|---|---|---|
 | `/vit-all-skills-guide` | 가진 스킬이 뭔지, 지금 뭘 써야 할지 모를 때 | — | "내 스킬 뭐 있어?" | 없음 | — |
 
-#### 🎨 디자인 (5)
+#### 🎨 디자인 (6)
 
 | 부르는 법 | 이럴 때 써요 | 원래 이름 | 이렇게 말해 보세요 | 준비물 | 주의 |
 |---|---|---|---|---|---|
 | `/vit-design-figma-make` | 피그마에서 화면·컴포넌트를 일관된 색·간격 규칙으로 만들거나 점검하고 싶을 때 | *figma-designer* | "피그마에 로그인 화면 디자인해줘" | Figma MCP 연결, 피그마 공식 figma-use 스킬 | 랜딩 페이지 규칙(landing-page-design)은 포함하지 않음 · 제작자 개인 규칙이라 간격·글자 크기가 고정값 |
 | `/vit-design-hyperframes-make` | 글·차트·화면을 HTML로 짜서 영상 파일로 뽑고 싶을 때 | *hyperframes* | "우리 회사 소개 영상 15초짜리 HyperFrames로 만들어줘" | Node.js 22 이상, FFmpeg | 원본의 다른 스킬(hyperframes-cli, media-use, hyperframes-registry 등 14개)은 함께 담지 않아 그것을 부르는 일부 기능은 제한됨 · 처음 쓸 때 사용 기록 전송 여부를 사용자에게 먼저 물음 · 원본이 자체 버전 관리를 해서 자동 업데이트 확인 안 함 |
+| `/vit-design-remotion-make` | React 코드로 앱 화면 움직임·모션그래픽을 짜서 MP4 영상으로 뽑고 싶을 때 (설치 안내) | *remotion* | "Remotion으로 앱 화면이 튀어나오는 15초 모션그래픽 만들어줘" | Node.js (npx 포함) | 원본의 공식 스킬 14개는 담지 않고 설치 방법만 담음 (원본 저장소에 라이선스 파일이 없어 재배포해도 되는지 확인 못 함) · 회사·상업 용도는 Remotion 라이선스 조건을 직접 확인해야 함 · 원본이 자주 바뀌어 자동 업데이트 확인 안 함 |
 | `/vit-design-sfx-make` | 만든 영상의 클릭·전환 장면에 진짜 녹음 효과음을 딱 맞춰 넣고 싶을 때 | *real-sfx* | "이 모션그래픽 영상에 효과음 넣어줘" | Python 3.9 이상, FFmpeg (화면 효과음 묶음을 쓰면 Node.js도 필요) | 효과음 음원은 직접 준비 · 외부 묶음(vendor/node_modules)은 툴킷에 안 담음 · Claude는 소리를 듣지 못함 |
 | `/vit-design-video-make` | 글이나 참고 영상으로 설명·홍보 영상을 만들고 싶을 때 (설치 안내) | *OpenMontage* | "이 영상 느낌으로 45초짜리 설명 영상 만들어줘" | Python 3.10 이상, Node.js 18 이상, FFmpeg, git | 원본이 약 93MB라 처음 쓸 때 내려받음 · 유료 서비스 키를 쓰면 비용 발생 · 라이선스 AGPL-3.0 · 원본이 자주 바뀌어 자동 업데이트 확인 안 함 |
 | `/vit-design-website-make` | 회사·제품·카페 소개 웹사이트를 디자인하고 싶을 때 | *taste-skill* | "우리 카페 소개 웹사이트 만들어줘" | Node.js 22 이상, 크롬·엣지·크로미움 중 하나, git (처음 한 번 원본 내려받기) | 원본이 약 40MB라 첫 사용 때 내려받음 · 끝날 때 자동 점검(훅)은 안 돌아가서 직접 실행 |
@@ -85,6 +86,7 @@ _마지막 갱신: 2026-12-14 · 스킬 17개 (자동 실행 스킬 1개는 숨�
 ```bash
 chk(){ n="$1"; shift; if ! command -v "$1" >/dev/null 2>&1; then echo "$n 🟡 $1 없음"; elif "$@" >/dev/null 2>&1; then echo "$n 🟢"; else echo "$n 🟡 점검 실패"; fi; }
 chk vit-design-hyperframes-make ffmpeg -version
+chk vit-design-remotion-make node -v
 chk vit-design-sfx-make ffmpeg -version
 chk vit-design-video-make ffmpeg -version
 chk vit-design-website-make node --version
