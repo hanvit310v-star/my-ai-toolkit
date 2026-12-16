@@ -1,5 +1,9 @@
 {
+<<<<<<< Updated upstream
   "checked_at": "2026-12-14T18:04:29+09:00",
+=======
+  "checked_at": "2026-12-16T16:00:14+09:00",
+>>>>>>> Stashed changes
   "skills": {
     "vit-design-website-make": {
       "origin": "taste-skill",
@@ -25,23 +29,35 @@
     "vit-kit-skills-find": {
       "origin": "find-skills",
       "current": "b8bd983",
+<<<<<<< Updated upstream
       "latest": "b8bd983",
       "update": false,
       "note": ""
+=======
+      "latest": "48f4d09",
+      "update": true,
+      "note": "새 변경 1건 — 최근: docs(find-skills): clarify discovery trigger (#2893)"
+>>>>>>> Stashed changes
     },
     "vit-web-browser-auto": {
       "origin": "agent-browser",
       "current": "0.45.0",
-      "latest": "0.45.0",
-      "update": false,
+      "latest": "0.45.1",
+      "update": true,
       "note": ""
     },
     "vit-design-video-make": {
       "origin": "OpenMontage",
       "current": "4b5c6d9",
+<<<<<<< Updated upstream
       "latest": "816c0f8",
       "update": true,
       "note": "새 변경 5건 — 최근: feat(3d): add Meshy as a 3d_asset_generation provider (#1001)"
+=======
+      "latest": "5e978c7",
+      "update": true,
+      "note": "새 변경 20건 — 최근: fix(audio_mixer): full_mix target_duration no longer truncates at random (#919)"
+>>>>>>> Stashed changes
     },
     "vit-dev-sound-make": {
       "origin": "earshot",
@@ -71,6 +87,7 @@
       "update": true,
       "note": "새 릴리스 2026.12.12"
     },
+<<<<<<< Updated upstream
     "vit-design-figma-make": {
       "origin": "figma-designer",
       "current": "456d9e0",
@@ -98,6 +115,14 @@
       "latest": null,
       "update": null,
       "note": "버전 형식을 몰라 확인 안 함"
+=======
+    "vit-doc-writing-fix": {
+      "origin": "humanizer",
+      "current": "5.0.0 / a7d8ee0 / 2026-12-16",
+      "latest": null,
+      "update": null,
+      "note": "버전 형식을 몰라 확인 안 함"
+>>>>>>> Stashed changes
     }
   }
 }
