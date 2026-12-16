@@ -110,9 +110,9 @@ Claude Code에서 `/vit`를 치면 **내 스킬만** 모아서 보여요. (`/vit
 ---
 
 <<<<<<< Updated upstream
-## 📋 들어 있는 스킬 <!-- COUNT:START -->19개 (마지막 빌드 2026-12-14)<!-- COUNT:END -->
+## 📋 들어 있는 스킬 <!-- COUNT:START -->20개 (마지막 빌드 2026-12-16)<!-- COUNT:END -->
 =======
-## 📋 들어 있는 스킬 <!-- COUNT:START -->14개 (마지막 빌드 2026-12-16)<!-- COUNT:END -->
+## 📋 들어 있는 스킬 <!-- COUNT:START -->20개 (마지막 빌드 2026-12-16)<!-- COUNT:END -->
 >>>>>>> Stashed changes
 
 <!-- CATALOG:START -->
