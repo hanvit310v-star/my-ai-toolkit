@@ -4,3 +4,6 @@ __pycache__/
 claude-ai/*.old
 _inbox/_done/
 _reports/upload-manifest.json
+
+# 맥 폴더 아이콘 숨김 파일
+Icon?
