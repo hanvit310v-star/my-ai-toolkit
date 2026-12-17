@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-16T16:12:13+09:00",
+  "checked_at": "2026-12-17T09:40:23+09:00",
   "skills": {
     "vit-design-figma-make": {
       "origin": "figma-designer",
@@ -32,9 +32,9 @@
     "vit-design-video-make": {
       "origin": "OpenMontage",
       "current": "4b5c6d9",
-      "latest": "5e978c7",
+      "latest": "ee02317",
       "update": true,
-      "note": "새 변경 20건 — 최근: fix(audio_mixer): full_mix target_duration no longer truncates at random (#919)"
+      "note": "새 변경 20건 — 최근: fix(video_compose): pass per-cut tone and filter to CinematicRenderer (#920)"
     },
     "vit-design-website-make": {
       "origin": "taste-skill",

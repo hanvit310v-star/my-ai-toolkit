@@ -1,5 +1,5 @@
 {
-  "doc_version": "6.6",
+  "doc_version": "6.9",
   "skills": {
     "vit-all-skills-guide": "ee8ce48e9ebd",
     "vit-design-figma-make": "2ee05a7be5c6",
@@ -12,8 +12,8 @@
     "vit-dev-mcp-make": "3e6de2604855",
     "vit-dev-sound-make": "728a41ebfd39",
     "vit-doc-writing-fix": "feab64591e8c",
-    "vit-kit-asset-sync": "8e03885c69c6",
-    "vit-kit-assets-auto": "822867454b65",
+    "vit-kit-asset-sync": "5307cd14185d",
+    "vit-kit-assets-auto": "50c16f2786de",
     "vit-kit-skills-check": "182f1e0fe7e9",
     "vit-kit-skills-find": "bd657e8989cc",
     "vit-web-browser-auto": "207fe3247a91",

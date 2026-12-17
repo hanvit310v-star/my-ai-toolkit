@@ -469,7 +469,7 @@ def docs_sync_check(root, skills):
         for entry in sorted(os.listdir(root)):
             if entry.startswith(".") and entry != ".claude-plugin":  # .git·.DS_Store 같은 숨김 항목은 제외
                 continue
-            if entry == "__pycache__":
+            if entry == "__pycache__" or entry.rstrip("\r") == "Icon":  # 맥 폴더 아이콘 숨김 파일('Icon\r')은 제외
                 continue
             if entry not in tree:
                 warns.append(f"폴더 구조(4번)에 '{entry}' 가 없음 → MY-AI-TOOLKIT.md 4번·README.md 를 고치세요")
